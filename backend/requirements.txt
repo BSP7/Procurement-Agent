@@ -12,6 +12,13 @@ tenacity==9.1.4
 python-jose==3.3.0
 redis==5.2.1
 psycopg2-binary==2.9.10
+passlib==1.7.4
+bcrypt==5.0.0
+python-multipart==0.0.9
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+opentelemetry-exporter-otlp
 
 # Testing & Dev
 pytest==9.1.1

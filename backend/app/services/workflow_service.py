@@ -34,8 +34,7 @@ class WorkflowService:
 
             try:
                 db_session = SessionLocal()
-                try:
-                    initial_state = ProcurementWorkflowState(
+                initial_state = ProcurementWorkflowState(
                     workflow_id=wid,
                     request=request_text,
                     current_agent="Planner",

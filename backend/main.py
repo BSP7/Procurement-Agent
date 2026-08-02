@@ -5,8 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import time
 
 from app.api.router import api_router
-from api.health import router as health_router
-from api.stream import router as stream_router
+from app.api.health import health_router
+from app.api.stream import stream_router
 from api.trace import router as trace_router
 from app.core.config import settings
 from app.utils.exceptions import ProcurementException
