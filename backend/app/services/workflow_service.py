@@ -32,9 +32,10 @@ class WorkflowService:
         def run_graph(wid: str, request_text: str):
             from app.db.database import SessionLocal
 
-            db_session = SessionLocal()
             try:
-                initial_state = ProcurementWorkflowState(
+                db_session = SessionLocal()
+                try:
+                    initial_state = ProcurementWorkflowState(
                     workflow_id=wid,
                     request=request_text,
                     current_agent="Planner",
@@ -72,11 +73,19 @@ class WorkflowService:
 
             except Exception as e:
                 logger.error(f"Workflow {wid} failed: {e}")
-                wf = wf_repo.get(db_session, wid)
-                if wf:
-                    wf_repo.update(db_session, wf, {"current_status": "failed"})
+                # We can't use db_session here reliably if it failed to initialize,
+                # but we will try to update the status using a new session if needed.
+                try:
+                    fallback_session = SessionLocal()
+                    wf = wf_repo.get(fallback_session, wid)
+                    if wf:
+                        wf_repo.update(fallback_session, wf, {"current_status": "failed"})
+                    fallback_session.close()
+                except Exception as inner_e:
+                    logger.error(f"Failed to update workflow {wid} status on error: {inner_e}")
             finally:
-                db_session.close()
+                if 'db_session' in locals() and db_session:
+                    db_session.close()
 
         threading.Thread(
             target=run_graph, args=(workflow_id, req.request), daemon=True
