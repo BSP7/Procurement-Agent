@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.core.constants import EventName
-from app.infrastructure.llm.gateway import LLMGateway
+from app.llm.gateway import LLMGateway
 from app.services.intelligence.context.models import IntelligenceContext
 from app.services.intelligence.context.injector import ContextInjector, PromptBudgetManager
 from app.utils.logger import logger

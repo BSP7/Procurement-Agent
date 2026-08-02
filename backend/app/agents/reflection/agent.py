@@ -2,7 +2,7 @@ import json
 from app.agents.reflection.interfaces import IReflectionAgent
 from app.agents.reflection.models import ReflectionResult, ReflectionStrategy
 from app.agents.reflection.prompts import REFLECTION_PROMPT
-from app.infrastructure.llm.gateway import LLMGateway
+from app.llm.gateway import LLMGateway
 
 class ReflectionAgent(IReflectionAgent):
     def __init__(self, llm_gateway: LLMGateway):
