@@ -1,0 +1,103 @@
+import threading
+import uuid
+
+from sqlalchemy.orm import Session
+
+from app.db.models import AgentExecution, EventLog, WorkflowExecution
+from app.orchestrator.builder import create_workflow_graph
+from app.repositories.workflow import agent_exec_repo, event_repo, wf_repo
+from app.schemas.api import WorkflowStartRequest
+from app.schemas.state import ProcurementWorkflowState
+from app.utils.logger import logger
+
+
+class WorkflowService:
+    def __init__(self, db: Session):
+        self.db = db
+        self.graph = create_workflow_graph()
+
+    def start_workflow(self, req: WorkflowStartRequest) -> WorkflowExecution:
+        workflow_id = str(uuid.uuid4())
+
+        db_workflow = wf_repo.create(
+            self.db,
+            {
+                "id": workflow_id,
+                "current_status": "pending",
+                "original_request": req.request,
+                "state_json": {},
+            },
+        )
+
+        def run_graph(wid: str, request_text: str):
+            from app.db.database import SessionLocal
+
+            db_session = SessionLocal()
+            try:
+                initial_state = ProcurementWorkflowState(
+                    workflow_id=wid,
+                    request=request_text,
+                    current_agent="Planner",
+                    workflow_status="pending",
+                    execution_plan=[],
+                    events=[],
+                    errors=[],
+                    timestamps={},
+                )
+
+                final_state = None
+                for output in self.graph.stream(initial_state, {"recursion_limit": 50}):
+                    for node_name, state_update in output.items():
+                        final_state = state_update
+                        exec_log = {
+                            "workflow_id": wid,
+                            "agent_name": node_name,
+                            "output_state": state_update,
+                            "execution_time": 0.5,
+                        }
+                        agent_exec_repo.create(db_session, exec_log)
+
+                wf = wf_repo.get(db_session, wid)
+                if wf and final_state:
+                    wf_repo.update(
+                        db_session,
+                        wf,
+                        {
+                            "current_status": final_state.get(
+                                "workflow_status", "completed"
+                            ),
+                            "state_json": final_state,
+                        },
+                    )
+
+            except Exception as e:
+                logger.error(f"Workflow {wid} failed: {e}")
+                wf = wf_repo.get(db_session, wid)
+                if wf:
+                    wf_repo.update(db_session, wf, {"current_status": "failed"})
+            finally:
+                db_session.close()
+
+        threading.Thread(
+            target=run_graph, args=(workflow_id, req.request), daemon=True
+        ).start()
+
+        return db_workflow
+
+    def get_workflows(self, skip: int = 0, limit: int = 100) -> list[WorkflowExecution]:
+        return wf_repo.get_all(self.db, skip, limit)
+
+    def get_workflow(self, workflow_id: str) -> WorkflowExecution:
+        return wf_repo.get(self.db, workflow_id)
+
+    def cancel_workflow(self, workflow_id: str) -> WorkflowExecution:
+        wf = wf_repo.get(self.db, workflow_id)
+        if wf and wf.current_status not in ["completed", "failed"]:
+            wf_repo.update(self.db, wf, {"current_status": "cancelled"})
+        return wf
+
+    def get_events(self, workflow_id: str, skip: int = 0, limit: int = 100) -> list[EventLog]:
+        return event_repo.get_by_workflow(self.db, workflow_id, skip, limit)
+
+    def get_executions(self, workflow_id: str, skip: int = 0, limit: int = 100) -> list[AgentExecution]:
+        return agent_exec_repo.get_by_workflow(self.db, workflow_id, skip, limit)

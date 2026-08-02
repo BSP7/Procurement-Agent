@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r backend/requirements.txt
+        
+    - name: Run Ruff (Linting)
+      run: |
+        cd backend
+        ruff check .
+        
+    - name: Run Black (Formatting Check)
+      run: |
+        cd backend
+        black --check .
+        
+    - name: Run isort (Import Sort Check)
+      run: |
+        cd backend
+        isort --check-only .
+        
+    - name: Run mypy (Type Checking)
+      run: |
+        cd backend
+        mypy .
+        
+    - name: Run Pytest
+      run: |
+        cd backend
+        pytest --cov=app tests/
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+        
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm install
+        
+    - name: Build and Typecheck
+      run: |
+        cd frontend
+        npm run build
