@@ -5,6 +5,7 @@ from app.infrastructure.events.redis_bus import RedisEventBus
 from app.infrastructure.events.kafka_bus import KafkaEventBus
 from app.infrastructure.cache.cache import Cache, MemoryCache, RedisCache
 from app.infrastructure.providers.notification import NotificationProvider, EmailProvider, SlackProvider, TeamsProvider, WebhookProvider
+from app.infrastructure.providers.rag import RagProvider, MockRagProvider, PGVectorRagProvider
 from app.core.config import settings
 from app.utils.logger import logger
 
@@ -26,6 +27,11 @@ class ProviderRegistry:
             "slack": SlackProvider,
             "teams": TeamsProvider,
             "webhook": WebhookProvider,
+        }
+        
+        self._rag_providers: dict[str, Type[RagProvider]] = {
+            "mock": MockRagProvider,
+            "pgvector": PGVectorRagProvider,
         }
 
     def get_event_bus(self) -> EventBus:
@@ -58,4 +64,12 @@ class ProviderRegistry:
         if not provider_class:
             logger.warning(f"Notification provider '{provider_name}' not found, falling back to EmailProvider")
             return EmailProvider()
+        return provider_class()
+
+    def get_rag_provider(self) -> RagProvider:
+        provider_name = getattr(settings, "RAG_PROVIDER", "mock")
+        provider_class = self._rag_providers.get(provider_name)
+        if not provider_class:
+            logger.warning(f"RAG provider '{provider_name}' not found, falling back to MockRagProvider")
+            return MockRagProvider()
         return provider_class()

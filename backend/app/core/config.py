@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # Infrastructure Providers
     EVENT_BUS_PROVIDER: str = "in_memory"  # Options: in_memory, redis, kafka
     CACHE_PROVIDER: str = "memory"         # Options: memory, redis
+    RAG_PROVIDER: str = "mock"             # Options: mock, pgvector
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Security
