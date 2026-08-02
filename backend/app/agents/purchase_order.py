@@ -1,13 +1,13 @@
 import uuid
 from typing import Any
-
 from app.agents.base import BaseAgent
+from app.llm.gateway import LLMGateway
 from app.llm.registry import prompt_registry
 
 
 class PurchaseOrderAgent(BaseAgent):
-    def __init__(self):
-        super().__init__("PurchaseOrder")
+    def __init__(self, llm_gateway: LLMGateway):
+        super().__init__("PurchaseOrder", llm_gateway=llm_gateway)
 
     def _run(self, state: dict[str, Any]) -> dict[str, Any]:
         shortlist = state.get("vendor_shortlist", [])

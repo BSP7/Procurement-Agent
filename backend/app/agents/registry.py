@@ -5,6 +5,7 @@ from app.agents.purchase_order import PurchaseOrderAgent
 from app.agents.requirement import RequirementAgent
 from app.agents.supervisor import SupervisorAgent
 from app.agents.vendor import VendorAgent
+from app.llm.gateway import LLMGateway
 
 
 class AgentRegistry:
@@ -22,10 +23,13 @@ class AgentRegistry:
 
 agent_registry = AgentRegistry()
 
+# Initialize shared resources
+llm_gateway = LLMGateway()
+
 # Register agents
-agent_registry.register("Planner", PlannerAgent())
+agent_registry.register("Planner", PlannerAgent(llm_gateway=llm_gateway))
 agent_registry.register("Supervisor", SupervisorAgent())
-agent_registry.register("Requirement", RequirementAgent())
-agent_registry.register("Vendor", VendorAgent())
-agent_registry.register("Negotiation", NegotiationAgent())
-agent_registry.register("PurchaseOrder", PurchaseOrderAgent())
+agent_registry.register("Requirement", RequirementAgent(llm_gateway=llm_gateway))
+agent_registry.register("Vendor", VendorAgent(llm_gateway=llm_gateway))
+agent_registry.register("Negotiation", NegotiationAgent(llm_gateway=llm_gateway))
+agent_registry.register("PurchaseOrder", PurchaseOrderAgent(llm_gateway=llm_gateway))

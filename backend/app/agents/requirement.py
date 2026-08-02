@@ -2,12 +2,13 @@ import json
 from typing import Any
 
 from app.agents.base import BaseAgent
+from app.llm.gateway import LLMGateway
 from app.llm.registry import prompt_registry
 
 
 class RequirementAgent(BaseAgent):
-    def __init__(self):
-        super().__init__("Requirement")
+    def __init__(self, llm_gateway: LLMGateway):
+        super().__init__("Requirement", llm_gateway=llm_gateway)
 
     def _run(self, state: dict[str, Any]) -> dict[str, Any]:
         request = state.get("request", "")
