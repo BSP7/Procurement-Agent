@@ -8,6 +8,7 @@ from app.api.router import api_router
 from app.api.health import health_router
 from app.api.stream import stream_router
 from api.trace import router as trace_router
+from app.api.security import security_router
 from app.core.config import settings
 from app.utils.exceptions import ProcurementException
 from app.utils.logger import correlation_id_var, logger
@@ -77,3 +78,4 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(stream_router, prefix="/api/v1")
 app.include_router(trace_router, prefix="/api/v1")
+app.include_router(security_router, prefix="/api/v1")
