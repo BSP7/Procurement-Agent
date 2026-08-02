@@ -10,8 +10,7 @@ streaming_service = StreamingService()
 async def stream_workflow_events(
     workflow_id: str,
     request: Request,
-    # Temporarily bypass auth in development unless a token is passed, or require standard access
-    # user=Depends(standard_access) 
+    user=Depends(standard_access) 
 ):
     """
     Server-Sent Events endpoint for a specific workflow.
