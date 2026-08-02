@@ -104,6 +104,74 @@ class WorkflowService:
             wf_repo.update(self.db, wf, {"current_status": "cancelled"})
         return wf
 
+    def resume_workflow(self, workflow_id: str, payload: dict) -> WorkflowExecution:
+        wf = wf_repo.get(self.db, workflow_id)
+        if not wf or wf.current_status != "paused":
+            return wf
+        
+        current_state = wf.state_json or {}
+        current_state.update(payload)
+        
+        wf_repo.update(self.db, wf, {
+            "current_status": "in_progress",
+            "state_json": current_state
+        })
+
+        def run_resumed_graph(wid: str, initial_state_dict: dict):
+            from app.db.database import SessionLocal
+            try:
+                db_session = SessionLocal()
+                # Parse back into the Pydantic model if necessary, or pass dict directly
+                # LangGraph accepts dicts if State is TypedDict, but here we use a Pydantic BaseModel.
+                initial_state = ProcurementWorkflowState(**initial_state_dict)
+
+                final_state = None
+                for output in self.graph.stream(initial_state, {"recursion_limit": 50}):
+                    for node_name, state_update in output.items():
+                        final_state = state_update
+                        exec_log = {
+                            "workflow_id": wid,
+                            "agent_name": node_name,
+                            "output_state": state_update,
+                            "execution_time": 0.5,
+                        }
+                        agent_exec_repo.create(db_session, exec_log)
+
+                wf_db = wf_repo.get(db_session, wid)
+                if wf_db and final_state:
+                    # state_update might be dict or BaseModel
+                    final_state_dict = final_state.model_dump() if hasattr(final_state, 'model_dump') else (final_state.dict() if hasattr(final_state, 'dict') else final_state)
+                    wf_repo.update(
+                        db_session,
+                        wf_db,
+                        {
+                            "current_status": final_state_dict.get(
+                                "workflow_status", "completed"
+                            ),
+                            "state_json": final_state_dict,
+                        },
+                    )
+
+            except Exception as e:
+                logger.error(f"Workflow {wid} failed during resume: {e}")
+                try:
+                    fallback_session = SessionLocal()
+                    wf_fb = wf_repo.get(fallback_session, wid)
+                    if wf_fb:
+                        wf_repo.update(fallback_session, wf_fb, {"current_status": "failed"})
+                    fallback_session.close()
+                except Exception as inner_e:
+                    logger.error(f"Failed to update workflow {wid} status on error: {inner_e}")
+            finally:
+                if 'db_session' in locals() and db_session:
+                    db_session.close()
+
+        threading.Thread(
+            target=run_resumed_graph, args=(workflow_id, current_state), daemon=True
+        ).start()
+
+        return wf
+
     def get_events(self, workflow_id: str, skip: int = 0, limit: int = 100) -> list[EventLog]:
         return event_repo.get_by_workflow(self.db, workflow_id, skip, limit)
 

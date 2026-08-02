@@ -1,5 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 from typing import Dict, Any
+
+from app.db.database import get_db
+from app.services.workflow_service import WorkflowService
 
 router = APIRouter(prefix="/workflows", tags=["Trace Viewer"])
 
@@ -19,9 +23,12 @@ async def get_workflow_snapshots(workflow_id: str) -> Dict[str, Any]:
     return {"workflow_id": workflow_id, "snapshots": []}
 
 @router.post("/{workflow_id}/resume")
-async def resume_workflow(workflow_id: str, payload: Dict[str, Any]) -> Dict[str, str]:
-    # Resume workflow from paused state
-    return {"status": "resumed"}
+async def resume_workflow(workflow_id: str, payload: Dict[str, Any], db: Session = Depends(get_db)) -> Dict[str, Any]:
+    service = WorkflowService(db)
+    wf = service.resume_workflow(workflow_id, payload)
+    if not wf or wf.current_status != "in_progress":
+        raise HTTPException(status_code=400, detail="Workflow could not be resumed (maybe it is not paused?)")
+    return {"status": "resumed", "workflow_id": wf.id}
 
 @router.post("/{workflow_id}/retry")
 async def retry_workflow(workflow_id: str) -> Dict[str, str]:
