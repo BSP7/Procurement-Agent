@@ -23,7 +23,7 @@ def test_planner_agent(monkeypatch):
 
     monkeypatch.setattr(LLMGateway, "invoke", mock_invoke)
 
-    agent = PlannerAgent()
+    agent = PlannerAgent(llm_gateway=LLMGateway())
     state = ProcurementWorkflowState(request="Buy 5 laptops", execution_history=[])
     new_state = agent.execute(state)
     assert new_state["execution_plan"] == ["Requirement", "Vendor"]
@@ -44,7 +44,7 @@ def test_requirement_agent(monkeypatch):
 
     monkeypatch.setattr(LLMGateway, "invoke", mock_invoke)
 
-    agent = RequirementAgent()
+    agent = RequirementAgent(llm_gateway=LLMGateway())
     state = ProcurementWorkflowState(request="Buy 5 laptops")
     new_state = agent.execute(state)
     assert new_state["requirement"]["category"] == "IT Equipment"
@@ -66,7 +66,7 @@ def test_vendor_agent(monkeypatch):
 
     monkeypatch.setattr(LLMGateway, "invoke", mock_invoke)
 
-    agent = VendorAgent()
+    agent = VendorAgent(llm_gateway=LLMGateway())
     state = ProcurementWorkflowState(
         request="Buy 5 laptops",
         requirement={
@@ -97,7 +97,7 @@ def test_negotiation_agent(monkeypatch):
 
     monkeypatch.setattr(LLMGateway, "invoke", mock_invoke)
 
-    agent = NegotiationAgent()
+    agent = NegotiationAgent(llm_gateway=LLMGateway())
     state = ProcurementWorkflowState(
         request="Buy 5 laptops",
         vendor_shortlist=[
@@ -124,7 +124,7 @@ def test_purchase_order_agent(monkeypatch):
 
     monkeypatch.setattr(LLMGateway, "invoke", mock_invoke)
 
-    agent = PurchaseOrderAgent()
+    agent = PurchaseOrderAgent(llm_gateway=LLMGateway())
     state = ProcurementWorkflowState(
         request="Buy 5 laptops",
         negotiation_result={

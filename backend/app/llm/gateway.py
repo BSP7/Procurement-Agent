@@ -19,10 +19,10 @@ class LLMGateway:
         stop=stop_after_attempt(3),
         reraise=True,
     )
-    def invoke(self, system_prompt: str, user_prompt: str, router_request: RouterRequest = None) -> dict[str, Any]:
+    def invoke(self, system_prompt: str, user_prompt: str, router_request: RouterRequest = None, preferred_model: str = None) -> dict[str, Any]:
         start_time = time.time()
         
-        selected_model = self.model_name
+        selected_model = preferred_model or self.model_name
         if router_request:
             selected_model = self.router.route(router_request)
             logger.info(f"LLMRouter dynamically selected model: {selected_model}")
@@ -43,6 +43,12 @@ class LLMGateway:
             # Extract token usage if available in response.response_metadata
             token_usage = response.response_metadata.get("token_usage", {})
 
+            cost = self._calculate_cost(
+                token_usage.get("prompt_tokens", 0),
+                token_usage.get("completion_tokens", 0),
+                selected_model
+            )
+
             result = {
                 "content": response.content,
                 "latency": latency,
@@ -50,9 +56,17 @@ class LLMGateway:
                 "completion_tokens": token_usage.get("completion_tokens", 0),
                 "total_tokens": token_usage.get("total_tokens", 0),
                 "model": selected_model,
+                "estimated_cost": cost,
             }
             logger.info("LLM Gateway invoked successfully", extra={"latency": latency})
             return result
         except Exception as e:
             logger.error(f"LLM Gateway invocation failed: {e}")
             raise
+
+    def _calculate_cost(self, prompt_tokens: int, completion_tokens: int, model: str) -> float:
+        if model == "gpt-4o":
+            return (prompt_tokens * 0.005 / 1000) + (completion_tokens * 0.015 / 1000)
+        elif model == "gpt-4o-mini":
+            return (prompt_tokens * 0.00015 / 1000) + (completion_tokens * 0.0006 / 1000)
+        return 0.0
