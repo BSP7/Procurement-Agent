@@ -64,6 +64,28 @@ class BaseAgent(ABC, AgentLifecycleMixin, AgentValidationMixin, AgentExecutionMi
                 f"Agent {self.name} failed: {e}",
                 extra={"agent_name": self.name, "execution_id": execution_id},
             )
+            
+            try:
+                from app.agents.reflection.agent import ReflectionAgent
+                reflection_agent = ReflectionAgent(self.llm_gateway)
+                last_input = str(state.get("request", "unknown"))
+                reflection_result = reflection_agent.analyze_failure(self.name, str(e), last_input)
+                logger.info(
+                    f"Reflection analysis complete for {self.name}",
+                    extra={
+                        "diagnosis": reflection_result.diagnosis,
+                        "strategy": reflection_result.strategy.action
+                    }
+                )
+                self.emit_event(
+                    "REFLECTION_ANALYSIS",
+                    state.get("workflow_id", "unknown"),
+                    execution_id,
+                    {"diagnosis": reflection_result.diagnosis, "strategy": reflection_result.strategy.action}
+                )
+            except Exception as ref_e:
+                logger.error(f"Failed to run reflection analysis: {ref_e}")
+                
             raise
 
     @abstractmethod

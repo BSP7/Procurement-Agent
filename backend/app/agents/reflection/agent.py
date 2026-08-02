@@ -15,15 +15,30 @@ class ReflectionAgent(IReflectionAgent):
             last_input=last_input
         )
         
-        # In a real scenario, this would call the LLM Gateway and parse the JSON output.
-        # For determinism in this structural setup, we'll return a mock escalation.
-        # response = self.llm.invoke([{"role": "system", "content": prompt}])
-        
-        return ReflectionResult(
-            is_resolved=False,
-            diagnosis="Failure detected in standard execution pipeline.",
-            root_cause=error_context,
-            strategy=ReflectionStrategy(
-                action="ESCALATE_TO_HUMAN"
-            )
+        response = self.llm.invoke(
+            system_prompt=prompt, 
+            user_prompt="Please provide your reflection analysis in JSON format."
         )
+        content = response["content"]
+        
+        if content.startswith("```json"):
+            content = content[7:-3]
+        elif content.startswith("```"):
+            content = content[3:-3]
+            
+        try:
+            parsed = json.loads(content.strip())
+            strategy_action = parsed.get("strategy", {}).get("action", "ESCALATE_TO_HUMAN") if isinstance(parsed.get("strategy"), dict) else "ESCALATE_TO_HUMAN"
+            return ReflectionResult(
+                is_resolved=parsed.get("is_resolved", False),
+                diagnosis=parsed.get("diagnosis", ""),
+                root_cause=parsed.get("root_cause", ""),
+                strategy=ReflectionStrategy(action=strategy_action)
+            )
+        except Exception:
+            return ReflectionResult(
+                is_resolved=False,
+                diagnosis="Failed to parse reflection JSON from LLM.",
+                root_cause=error_context,
+                strategy=ReflectionStrategy(action="ESCALATE_TO_HUMAN")
+            )
