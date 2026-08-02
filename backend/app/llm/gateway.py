@@ -10,7 +10,8 @@ from app.infrastructure.llm.router import LLMRouter, RouterRequest
 
 class LLMGateway:
     def __init__(self, model_name: str = "gpt-4o", router: LLMRouter = None):
-        self.default_model = model_name
+        self.model_name = model_name
+        self.default_model = model_name  # Maintain backward compatibility
         self.router = router or LLMRouter()
 
     @retry(
@@ -21,7 +22,7 @@ class LLMGateway:
     def invoke(self, system_prompt: str, user_prompt: str, router_request: RouterRequest = None) -> dict[str, Any]:
         start_time = time.time()
         
-        selected_model = self.default_model
+        selected_model = self.model_name
         if router_request:
             selected_model = self.router.route(router_request)
             logger.info(f"LLMRouter dynamically selected model: {selected_model}")
