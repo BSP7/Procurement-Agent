@@ -74,3 +74,12 @@ class PurchaseOrder(Base):
     amount = Column(Float)
     pdf_path = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class BillingRecord(Base):
+    __tablename__ = "billing_records"
+    id = Column(Integer, primary_key=True, index=True)
+    tenant_id = Column(String, index=True)
+    workflow_id = Column(String, ForeignKey("workflow_executions.id"))
+    tokens_used = Column(Integer)
+    amount_usd = Column(Float)
+    created_at = Column(DateTime, default=datetime.utcnow)
