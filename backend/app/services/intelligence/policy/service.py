@@ -1,6 +1,6 @@
 from app.services.intelligence.context.models import IntelligenceContext
-from app.services.intelligence.rules.repository import RulesRepository
 from app.services.intelligence.policy.models import PolicyDecision
+from app.services.intelligence.rules.repository import RulesRepository
 
 class PolicyEngine:
     def __init__(self, rules_repo: RulesRepository):
