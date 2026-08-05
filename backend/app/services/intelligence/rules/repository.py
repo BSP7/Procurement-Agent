@@ -1,4 +1,3 @@
-from typing import Optional
 
 from app.infrastructure.cache.cache import Cache
 from app.services.intelligence.rules.models import RuleSet
@@ -26,7 +25,7 @@ class RulesRepository:
             )
         }
 
-    def get_ruleset(self, category: str) -> Optional[RuleSet]:
+    def get_ruleset(self, category: str) -> RuleSet | None:
         cache_key = f"ruleset:{category}"
         cached_data = self.cache.get(cache_key)
         

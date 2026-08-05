@@ -1,4 +1,5 @@
-from typing import Dict, Any
+from typing import Any
+
 
 class AIEvaluationEngine:
     def __init__(self):
@@ -9,7 +10,7 @@ class AIEvaluationEngine:
             "explainability_score": 9.5
         }
 
-    def evaluate_agent(self, agent_name: str) -> Dict[str, Any]:
+    def evaluate_agent(self, agent_name: str) -> dict[str, Any]:
         # Deterministic benchmark mock
         return {
             "agent": agent_name,

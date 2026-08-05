@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
 
+
 class DatabaseSettings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./procurement.db"
     POOL_SIZE: int = 20

@@ -1,9 +1,11 @@
-from typing import Dict, Any
+from typing import Any
+
 from pydantic import BaseModel
+
 
 class ExtractedData(BaseModel):
     document_type: str # INVOICE, CONTRACT, RECEIPT
-    entities: Dict[str, Any]
+    entities: dict[str, Any]
     confidence_score: float
 
 class MultimodalService:

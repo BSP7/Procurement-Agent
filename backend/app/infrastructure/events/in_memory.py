@@ -1,7 +1,10 @@
-from typing import Any, Callable
 from collections import defaultdict
+from collections.abc import Callable
+from typing import Any
+
 from app.infrastructure.events.bus import EventBus
 from app.utils.logger import logger
+
 
 class InMemoryEventBus(EventBus):
     def __init__(self):

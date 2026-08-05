@@ -1,12 +1,14 @@
-from typing import List, Any
+from typing import Any
+
 from pydantic import BaseModel
+
 
 class PredictionResult(BaseModel):
     metric: str
     predicted_value: Any
     confidence_score: float
     explanation: str
-    inputs_used: List[str]
+    inputs_used: list[str]
 
 class ProcurementForecastService:
     def predict_completion_time(self, workflow_complexity: float, department: str) -> PredictionResult:

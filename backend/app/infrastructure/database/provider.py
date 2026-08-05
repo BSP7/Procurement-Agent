@@ -1,6 +1,8 @@
 import abc
+from collections.abc import Iterator
+
 from sqlalchemy.orm import Session
-from typing import Iterator
+
 
 class DatabaseProvider(abc.ABC):
     @abc.abstractmethod

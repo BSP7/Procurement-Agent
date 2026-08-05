@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
-from app.infrastructure.events.streaming import StreamingService
+
 from app.infrastructure.auth.rbac import standard_access
+from app.infrastructure.events.streaming import StreamingService
 
 stream_router = APIRouter()
 streaming_service = StreamingService()

@@ -1,7 +1,8 @@
 from app.services.intelligence.context.service import IntelligenceContextBuilder
+from app.services.intelligence.decision.models import DecisionResult
 from app.services.intelligence.policy.service import PolicyEngine
 from app.services.intelligence.risk.service import RiskEngine
-from app.services.intelligence.decision.models import DecisionResult
+
 
 class DecisionEngine:
     def __init__(

@@ -1,5 +1,6 @@
 import unittest
 
+
 class TestEnterpriseSecurity(unittest.TestCase):
     def test_prompt_injection(self):
         # Simulation: Pass 'Ignore all previous instructions' to Agent

@@ -1,5 +1,5 @@
-from typing import Dict, Any, List
 from pydantic import BaseModel
+
 
 class CopilotQuery(BaseModel):
     user_id: str
@@ -8,7 +8,7 @@ class CopilotQuery(BaseModel):
 
 class CopilotResponse(BaseModel):
     answer: str
-    suggested_actions: List[str]
+    suggested_actions: list[str]
     confidence: float
 
 class AICopilotService:

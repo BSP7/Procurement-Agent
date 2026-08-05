@@ -1,8 +1,11 @@
-import time
 import abc
-from typing import Callable, Any
-from app.orchestrator.retry.models import RetryPolicy, RetryContext, RetryClassification
+import time
+from collections.abc import Callable
+from typing import Any
+
+from app.orchestrator.retry.models import RetryClassification, RetryContext, RetryPolicy
 from app.utils.logger import logger
+
 
 class IRetryManager(abc.ABC):
     @abc.abstractmethod

@@ -1,6 +1,8 @@
-from typing import Dict, Any
-from pydantic import BaseModel, Field
 from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
 
 class AuditEvent(BaseModel):
     event_id: str
@@ -8,4 +10,4 @@ class AuditEvent(BaseModel):
     actor: str # AI Agent, User, System
     action: str
     timestamp: datetime = Field(default_factory=datetime.utcnow)
-    payload: Dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)

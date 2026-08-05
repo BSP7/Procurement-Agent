@@ -1,5 +1,6 @@
-from typing import List
+
 from pydantic import BaseModel
+
 
 class Recommendation(BaseModel):
     category: str
@@ -8,7 +9,7 @@ class Recommendation(BaseModel):
     explanation: str
 
 class VendorRecommendationEngine:
-    def recommend_vendors(self, requirement: str, budget: float) -> List[Recommendation]:
+    def recommend_vendors(self, requirement: str, budget: float) -> list[Recommendation]:
         # Deterministic Mock
         return [
             Recommendation(
@@ -20,7 +21,7 @@ class VendorRecommendationEngine:
         ]
 
 class CostOptimizationEngine:
-    def recommend_cost_reductions(self, current_cost: float) -> List[Recommendation]:
+    def recommend_cost_reductions(self, current_cost: float) -> list[Recommendation]:
         return [
             Recommendation(
                 category="COST_OPTIMIZATION",

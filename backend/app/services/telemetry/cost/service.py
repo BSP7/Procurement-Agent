@@ -1,6 +1,8 @@
-from typing import Any, Dict
+from typing import Any
+
 from app.infrastructure.events.bus import EventBus
 from app.utils.logger import logger
+
 
 class CostManager:
     def __init__(self, event_bus: EventBus):
@@ -10,7 +12,7 @@ class CostManager:
         
         self.event_bus.subscribe("llm_called", self._handle_llm_called)
 
-    def _handle_llm_called(self, payload: Dict[str, Any]):
+    def _handle_llm_called(self, payload: dict[str, Any]):
         workflow_id = payload.get("workflow_id")
         prompt_tokens = payload.get("prompt_tokens", 0)
         completion_tokens = payload.get("completion_tokens", 0)

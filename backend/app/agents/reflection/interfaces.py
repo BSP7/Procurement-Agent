@@ -1,5 +1,7 @@
 import abc
+
 from app.agents.reflection.models import ReflectionResult
+
 
 class IReflectionAgent(abc.ABC):
     @abc.abstractmethod

@@ -1,5 +1,5 @@
-from typing import List, Optional
 from app.services.audit.models import AuditEvent
+
 
 class AuditRepository:
     def __init__(self, db_session):
@@ -10,5 +10,5 @@ class AuditRepository:
         # Immutable append
         self._store.append(event)
 
-    def get_by_workflow(self, workflow_id: str) -> List[AuditEvent]:
+    def get_by_workflow(self, workflow_id: str) -> list[AuditEvent]:
         return [e for e in self._store if e.workflow_id == workflow_id]

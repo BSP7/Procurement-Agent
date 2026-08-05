@@ -1,6 +1,7 @@
 from app.services.intelligence.context.models import IntelligenceContext
 from app.services.intelligence.risk.models import RiskAssessment
 
+
 class RiskEngine:
     def evaluate(self, context: IntelligenceContext) -> RiskAssessment:
         score = 0.0

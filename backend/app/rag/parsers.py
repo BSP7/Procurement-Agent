@@ -1,15 +1,17 @@
-from typing import List, Dict, Any, Optional
+from typing import Any
+
 from pydantic import BaseModel
+
 
 class RAGDocument(BaseModel):
     doc_id: str
     source_type: str # PDF, DOCX, EXCEL
     content: str
-    metadata: Dict[str, Any]
+    metadata: dict[str, Any]
 
 class RAGQuery(BaseModel):
     query: str
-    filters: Optional[Dict[str, Any]] = None
+    filters: dict[str, Any] | None = None
     top_k: int = 5
 
 class DocumentParser:

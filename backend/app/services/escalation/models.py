@@ -1,6 +1,7 @@
-from typing import Optional, Dict
+from datetime import datetime
+
 from pydantic import BaseModel
-from datetime import datetime, timedelta
+
 
 class EscalationPolicy(BaseModel):
     policy_id: str

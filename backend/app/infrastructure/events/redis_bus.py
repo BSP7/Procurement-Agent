@@ -1,7 +1,10 @@
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
+
 from app.infrastructure.events.bus import EventBus
 from app.utils.logger import logger
+
 
 class RedisEventBus(EventBus):
     def __init__(self, redis_url: str):

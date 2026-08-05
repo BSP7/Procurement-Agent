@@ -1,5 +1,5 @@
-from typing import Dict, Any, List
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+
 
 class ProcurementKPIs(BaseModel):
     total_procurement_value: float = 0.0

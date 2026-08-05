@@ -1,5 +1,5 @@
-from typing import Dict, Any
 from app.services.analytics.models import ProcurementKPIs
+
 
 class AnalyticsService:
     def __init__(self, db_session=None):

@@ -1,15 +1,16 @@
 import abc
-from typing import List, Any
-from app.rag.parsers import RAGQuery, RAGDocument
-from app.rag.embeddings import EmbeddingPipeline
+from typing import Any
+
+from app.rag.parsers import RAGDocument, RAGQuery
+
 
 class RagProvider(abc.ABC):
     @abc.abstractmethod
-    def hybrid_search(self, query: RAGQuery, vector: List[float], db_adapter: Any) -> List[RAGDocument]:
+    def hybrid_search(self, query: RAGQuery, vector: list[float], db_adapter: Any) -> list[RAGDocument]:
         pass
 
 class MockRagProvider(RagProvider):
-    def hybrid_search(self, query: RAGQuery, vector: List[float], db_adapter: Any) -> List[RAGDocument]:
+    def hybrid_search(self, query: RAGQuery, vector: list[float], db_adapter: Any) -> list[RAGDocument]:
         return [
             RAGDocument(
                 doc_id="DOC-991",
@@ -20,6 +21,6 @@ class MockRagProvider(RagProvider):
         ]
 
 class PGVectorRagProvider(RagProvider):
-    def hybrid_search(self, query: RAGQuery, vector: List[float], db_adapter: Any) -> List[RAGDocument]:
+    def hybrid_search(self, query: RAGQuery, vector: list[float], db_adapter: Any) -> list[RAGDocument]:
         # Placeholder for actual PGVector implementation
         return []

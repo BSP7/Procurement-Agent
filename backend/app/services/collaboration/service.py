@@ -1,6 +1,7 @@
 import uuid
-from typing import List
-from app.services.collaboration.models import WorkflowComment, DiscussionThread
+
+from app.services.collaboration.models import DiscussionThread, WorkflowComment
+
 
 class CollaborationService:
     def __init__(self, db_session):
@@ -17,7 +18,7 @@ class CollaborationService:
             )
         return self._threads[key]
 
-    def add_comment(self, workflow_id: str, node_name: str, author: str, content: str, mentions: List[str] = None):
+    def add_comment(self, workflow_id: str, node_name: str, author: str, content: str, mentions: list[str] | None = None):
         thread = self.get_thread(workflow_id, node_name)
         comment = WorkflowComment(
             comment_id=str(uuid.uuid4()),

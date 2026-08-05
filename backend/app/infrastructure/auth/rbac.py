@@ -1,6 +1,7 @@
-from typing import Callable
 from fastapi import Depends, HTTPException, status
-from app.infrastructure.auth.jwt import get_current_user, TokenData
+
+from app.infrastructure.auth.jwt import TokenData, get_current_user
+
 
 class RoleChecker:
     def __init__(self, allowed_roles: list[str]):

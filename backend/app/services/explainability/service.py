@@ -1,5 +1,5 @@
-from typing import List, Optional
 from app.services.explainability.models import Explanation
+
 
 class ExplainabilityService:
     def __init__(self, db_session):
@@ -11,7 +11,7 @@ class ExplainabilityService:
         # In a real implementation, this would use a SQLAlchemy repository
         self._explanations.append(explanation)
 
-    def get_explanations(self, workflow_id: str) -> List[Explanation]:
+    def get_explanations(self, workflow_id: str) -> list[Explanation]:
         """Expose explanations for UI rendering."""
         return [e for e in self._explanations if e.workflow_id == workflow_id]
 

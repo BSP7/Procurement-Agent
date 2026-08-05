@@ -1,9 +1,9 @@
-from sqlalchemy.orm import Session
-from app.db.database import get_db
-from app.infrastructure.providers.registry import ProviderRegistry
-from app.infrastructure.events.bus import EventBus
-from app.infrastructure.cache.cache import Cache
 from app.core.config import settings
+from app.db.database import get_db
+from app.infrastructure.cache.cache import Cache
+from app.infrastructure.events.bus import EventBus
+from app.infrastructure.providers.registry import ProviderRegistry
+
 
 class InfrastructureFactory:
     _registry = ProviderRegistry()

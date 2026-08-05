@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from app.services.security.service import SecurityAuditService
 
 security_router = APIRouter(prefix="/security", tags=["Security"])

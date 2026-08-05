@@ -1,20 +1,23 @@
 import uuid
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
-from langchain_core.prompts import ChatPromptTemplate
+from typing import Any
 
 from app.core.constants import EventName
 from app.llm.gateway import LLMGateway
+from app.services.intelligence.context.injector import (
+    ContextInjector,
+    PromptBudgetManager,
+)
 from app.services.intelligence.context.models import IntelligenceContext
-from app.services.intelligence.context.injector import ContextInjector, PromptBudgetManager
 from app.utils.logger import logger
+
 from .execution import AgentExecutionMixin
 from .lifecycle import AgentLifecycleMixin
 from .validation import AgentValidationMixin
 
 
 class BaseAgent(ABC, AgentLifecycleMixin, AgentValidationMixin, AgentExecutionMixin):
-    def __init__(self, name: str, llm_gateway: LLMGateway, tools: Optional[List[Any]] = None):
+    def __init__(self, name: str, llm_gateway: LLMGateway, tools: list[Any] | None = None):
         self.name = name
         self.llm_gateway = llm_gateway
         self.tools = tools or []
@@ -24,7 +27,7 @@ class BaseAgent(ABC, AgentLifecycleMixin, AgentValidationMixin, AgentExecutionMi
         """Override this to provide agent-specific instructions."""
         return f"You are {self.name}, a helpful AI agent."
 
-    def execute(self, state: Dict[str, Any], context: Optional[IntelligenceContext] = None) -> Dict[str, Any]:
+    def execute(self, state: dict[str, Any], context: IntelligenceContext | None = None) -> dict[str, Any]:
         execution_id = str(uuid.uuid4())
         logger.info(
             f"Agent {self.name} started execution",

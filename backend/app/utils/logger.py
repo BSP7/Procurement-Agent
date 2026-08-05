@@ -1,8 +1,8 @@
 import json
 import logging
-from datetime import UTC, datetime
-from contextvars import ContextVar
 import uuid
+from contextvars import ContextVar
+from datetime import UTC, datetime
 
 # Context variables for request tracing
 correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="")

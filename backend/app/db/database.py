@@ -1,4 +1,4 @@
-from app.infrastructure.database.factory import DatabaseFactory, Base
+from app.infrastructure.database.factory import DatabaseFactory
 from app.infrastructure.database.settings import DatabaseSettings
 
 db_settings = DatabaseSettings()

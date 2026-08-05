@@ -1,5 +1,5 @@
-from typing import Optional
 from app.services.governance.models import GovernanceContext, GovernanceDecision
+
 
 class GovernanceService:
     def __init__(self, engine):

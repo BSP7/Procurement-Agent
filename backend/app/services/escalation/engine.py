@@ -1,17 +1,18 @@
-from datetime import datetime, timedelta
-from typing import List
-from app.services.escalation.models import EscalationPolicy, DelegationRule, SLAStatus
+from datetime import UTC, datetime, timedelta
+
+from app.services.escalation.models import DelegationRule, SLAStatus
 from app.utils.logger import logger
+
 
 class DelegationManager:
     def __init__(self):
-        self.rules: List[DelegationRule] = []
+        self.rules: list[DelegationRule] = []
 
     def add_rule(self, rule: DelegationRule):
         self.rules.append(rule)
 
     def get_delegated_approver(self, approver: str) -> str:
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         for rule in self.rules:
             if rule.original_approver == approver and rule.start_date <= now <= rule.end_date:
                 logger.info(f"Delegating approval from {approver} to {rule.delegated_approver}")
@@ -21,16 +22,16 @@ class DelegationManager:
 class SLAEngine:
     def __init__(self, event_bus):
         self.event_bus = event_bus
-        self.active_slas: List[SLAStatus] = []
+        self.active_slas: list[SLAStatus] = []
 
     def start_timer(self, workflow_id: str, stage_name: str, timeout_hours: int):
-        deadline = datetime.utcnow() + timedelta(hours=timeout_hours)
+        deadline = datetime.now(UTC) + timedelta(hours=timeout_hours)
         sla = SLAStatus(workflow_id=workflow_id, stage_name=stage_name, deadline=deadline)
         self.active_slas.append(sla)
         logger.info(f"SLA Timer started for workflow {workflow_id}. Deadline: {deadline}")
 
     def check_slas(self):
-        now = datetime.utcnow()
+        now = datetime.now(UTC)
         for sla in self.active_slas:
             if not sla.is_breached and now > sla.deadline:
                 sla.is_breached = True

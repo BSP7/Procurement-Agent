@@ -1,7 +1,8 @@
-from typing import Dict, Any
+from typing import Any
+
 
 class SpendAnalyticsEngine:
-    def analyze_spend(self, department: str) -> Dict[str, Any]:
+    def analyze_spend(self, department: str) -> dict[str, Any]:
         return {
             "department": department,
             "total_spend_ytd": 450000.0,
@@ -10,7 +11,7 @@ class SpendAnalyticsEngine:
         }
 
 class VendorScorecardService:
-    def generate_scorecard(self, vendor_id: str) -> Dict[str, Any]:
+    def generate_scorecard(self, vendor_id: str) -> dict[str, Any]:
         return {
             "vendor_id": vendor_id,
             "overall_score": 92.5,

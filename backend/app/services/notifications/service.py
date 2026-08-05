@@ -1,7 +1,9 @@
-from typing import Any, Dict
+from typing import Any
+
 from app.infrastructure.events.bus import EventBus
 from app.infrastructure.providers.notification import NotificationProvider
 from app.utils.logger import logger
+
 
 class NotificationService:
     def __init__(self, event_bus: EventBus, provider: NotificationProvider):
@@ -17,7 +19,7 @@ class NotificationService:
         self.event_bus.subscribe("compliance_failed", self._handle_compliance_failed)
         self.event_bus.subscribe("escalation_triggered", self._handle_escalation)
 
-    def _handle_policy_violation(self, payload: Dict[str, Any]):
+    def _handle_policy_violation(self, payload: dict[str, Any]):
         workflow_id = payload.get("workflow_id")
         self.provider.send(
             recipient="admin@enterprise.local",
@@ -26,7 +28,7 @@ class NotificationService:
         )
         logger.info(f"NotificationService: Sent policy violation for workflow {workflow_id}")
 
-    def _handle_workflow_failed(self, payload: Dict[str, Any]):
+    def _handle_workflow_failed(self, payload: dict[str, Any]):
         workflow_id = payload.get("workflow_id")
         self.provider.send(
             recipient="support@enterprise.local",
@@ -35,7 +37,7 @@ class NotificationService:
         )
         logger.info(f"NotificationService: Sent failure alert for workflow {workflow_id}")
 
-    def _handle_approval_required(self, payload: Dict[str, Any]):
+    def _handle_approval_required(self, payload: dict[str, Any]):
         workflow_id = payload.get("workflow_id")
         self.provider.send(
             recipient="approver@enterprise.local",
@@ -44,7 +46,7 @@ class NotificationService:
         )
         logger.info(f"NotificationService: Sent approval request for workflow {workflow_id}")
 
-    def _handle_cost_exceeded(self, payload: Dict[str, Any]):
+    def _handle_cost_exceeded(self, payload: dict[str, Any]):
         self.provider.send(
             recipient="finance@enterprise.local",
             subject="Cost Threshold Exceeded",
@@ -52,7 +54,7 @@ class NotificationService:
         )
         logger.info("NotificationService: Sent cost threshold alert")
 
-    def _handle_sla_breach(self, payload: Dict[str, Any]):
+    def _handle_sla_breach(self, payload: dict[str, Any]):
         self.provider.send(
             recipient="escalation@enterprise.local",
             subject=f"SLA Breached: {payload.get('workflow_id')}",
@@ -60,7 +62,7 @@ class NotificationService:
         )
         logger.warning(f"NotificationService: Sent SLA breach alert for {payload.get('workflow_id')}")
 
-    def _handle_compliance_failed(self, payload: Dict[str, Any]):
+    def _handle_compliance_failed(self, payload: dict[str, Any]):
         self.provider.send(
             recipient="compliance@enterprise.local",
             subject=f"Compliance Failure: {payload.get('workflow_id')}",
@@ -68,7 +70,7 @@ class NotificationService:
         )
         logger.error(f"NotificationService: Sent compliance failure alert for {payload.get('workflow_id')}")
 
-    def _handle_escalation(self, payload: Dict[str, Any]):
+    def _handle_escalation(self, payload: dict[str, Any]):
         self.provider.send(
             recipient="executive@enterprise.local",
             subject=f"Escalation: {payload.get('workflow_id')}",

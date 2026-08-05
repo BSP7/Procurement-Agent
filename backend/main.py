@@ -1,18 +1,19 @@
-import uuid
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
 import time
+import uuid
 
-from app.api.router import api_router
-from app.api.health import health_router
-from app.api.stream import stream_router
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
 from api.trace import router as trace_router
+from app.api.health import health_router
+from app.api.router import api_router
 from app.api.security import security_router
+from app.api.stream import stream_router
 from app.core.config import settings
+from app.infrastructure.monitoring.telemetry import TelemetryService
 from app.utils.exceptions import ProcurementException
 from app.utils.logger import correlation_id_var, logger
-from app.infrastructure.monitoring.telemetry import TelemetryService
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -51,7 +52,7 @@ async def procurement_exception_handler(request: Request, exc: ProcurementExcept
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled Exception: {str(exc)}")
+    logger.error(f"Unhandled Exception: {exc!s}")
     return JSONResponse(
         status_code=500,
         content={"error": "Internal Server Error", "correlation_id": correlation_id_var.get()},

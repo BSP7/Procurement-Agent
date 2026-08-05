@@ -1,5 +1,6 @@
-from app.infrastructure.factory import InfrastructureFactory
 from app.events.models import BaseEvent
+from app.infrastructure.factory import InfrastructureFactory
+
 
 # We provide a singleton-like facade so existing imports (e.g. `from app.events.dispatcher import dispatcher`) still work.
 class EventDispatcherFacade:

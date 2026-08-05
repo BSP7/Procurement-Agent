@@ -1,30 +1,28 @@
 import abc
-from typing import Any, Optional
+from typing import Any
+
 
 class Cache(abc.ABC):
     @abc.abstractmethod
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         """Retrieve a value from the cache."""
-        pass
 
     @abc.abstractmethod
-    def set(self, key: str, value: Any, ttl_seconds: Optional[int] = None) -> None:
+    def set(self, key: str, value: Any, ttl_seconds: int | None = None) -> None:
         """Set a value in the cache with an optional TTL."""
-        pass
 
     @abc.abstractmethod
     def delete(self, key: str) -> None:
         """Delete a value from the cache."""
-        pass
 
 class MemoryCache(Cache):
     def __init__(self):
         self._store: dict[str, Any] = {}
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         return self._store.get(key)
 
-    def set(self, key: str, value: Any, ttl_seconds: Optional[int] = None) -> None:
+    def set(self, key: str, value: Any, ttl_seconds: int | None = None) -> None:
         # TTL is ignored for the basic in-memory placeholder
         self._store[key] = value
 
@@ -39,10 +37,10 @@ class RedisCache(Cache):
         except ImportError:
             raise ImportError("redis package not installed")
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         return self.redis_client.get(key)
 
-    def set(self, key: str, value: Any, ttl_seconds: Optional[int] = None) -> None:
+    def set(self, key: str, value: Any, ttl_seconds: int | None = None) -> None:
         if ttl_seconds:
             self.redis_client.setex(key, ttl_seconds, str(value))
         else:

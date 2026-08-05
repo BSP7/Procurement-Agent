@@ -1,9 +1,12 @@
 import asyncio
 import json
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
+
 from fastapi import Request
+
 from app.infrastructure.factory import InfrastructureFactory
 from app.utils.logger import logger
+
 
 class StreamingService:
     def __init__(self):
@@ -40,7 +43,7 @@ class StreamingService:
                     payload = await asyncio.wait_for(queue.get(), timeout=15.0)
                     data = json.dumps(payload)
                     yield f"data: {data}\n\n"
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     # Send a heartbeat comment to keep the connection alive
                     yield ": heartbeat\n\n"
                 except Exception as e:

@@ -1,8 +1,6 @@
 from typing import Any
 
 
-
-
 class AgentExecutionMixin:
     def invoke_llm(
         self, system_prompt: str, user_prompt: str, preferred_model: str = "gpt-4o"

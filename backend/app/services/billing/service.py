@@ -1,6 +1,7 @@
-from typing import Dict, Any
 from sqlalchemy.orm import Session
+
 from app.db.models import BillingRecord
+
 
 class BillingService:
     def __init__(self, db: Session):

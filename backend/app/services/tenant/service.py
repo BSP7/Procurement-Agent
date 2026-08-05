@@ -1,17 +1,19 @@
-from typing import Dict, Any, Optional
+from typing import Any
+
 from pydantic import BaseModel
+
 
 class TenantContext(BaseModel):
     tenant_id: str
     organization_name: str
     region: str
-    features: Dict[str, bool]
+    features: dict[str, bool]
 
 class OrganizationService:
     def __init__(self, db_session):
         self.db = db_session
 
-    def get_tenant_context(self, tenant_id: str) -> Optional[TenantContext]:
+    def get_tenant_context(self, tenant_id: str) -> TenantContext | None:
         # Mock database lookup
         if tenant_id == "TENANT-001":
             return TenantContext(

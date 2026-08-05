@@ -1,9 +1,10 @@
+from collections.abc import Iterator
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
+
 from app.infrastructure.database.provider import DatabaseProvider
 from app.infrastructure.database.settings import DatabaseSettings
-from typing import Iterator
-from sqlalchemy.orm import Session
 
 # This base is imported by models
 Base = declarative_base()

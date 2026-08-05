@@ -1,5 +1,6 @@
 import abc
 
+
 class NotificationProvider(abc.ABC):
     @abc.abstractmethod
     def send(self, recipient: str, subject: str, message: str) -> bool:

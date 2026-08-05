@@ -1,5 +1,7 @@
-from typing import List, Dict, Any
+from typing import Any
+
 from app.services.compliance.models import ComplianceResult, ComplianceRule
+
 
 class ComplianceEngine:
     def __init__(self):
@@ -9,7 +11,7 @@ class ComplianceEngine:
         ]
         self.blacklisted_vendors = ["BadVendorCorp", "SanctionedLLC"]
 
-    def evaluate(self, state: Dict[str, Any]) -> ComplianceResult:
+    def evaluate(self, state: dict[str, Any]) -> ComplianceResult:
         result = ComplianceResult(is_compliant=True)
         
         vendor = state.get("selected_vendor", "")

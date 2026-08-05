@@ -1,7 +1,8 @@
-from typing import Dict, Any
+from typing import Any
+
 
 class SecurityAuditService:
-    def scan_vulnerabilities(self) -> Dict[str, Any]:
+    def scan_vulnerabilities(self) -> dict[str, Any]:
         # Deterministic scan report for certification
         return {
             "jwt_security": "PASSED (HS256 verified, strict expiration)",

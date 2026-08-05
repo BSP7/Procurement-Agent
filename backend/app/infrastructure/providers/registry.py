@@ -1,35 +1,45 @@
-from typing import Type, Any
+from app.core.config import settings
+from app.infrastructure.cache.cache import Cache, MemoryCache, RedisCache
 from app.infrastructure.events.bus import EventBus
 from app.infrastructure.events.in_memory import InMemoryEventBus
-from app.infrastructure.events.redis_bus import RedisEventBus
 from app.infrastructure.events.kafka_bus import KafkaEventBus
-from app.infrastructure.cache.cache import Cache, MemoryCache, RedisCache
-from app.infrastructure.providers.notification import NotificationProvider, EmailProvider, SlackProvider, TeamsProvider, WebhookProvider
-from app.infrastructure.providers.rag import RagProvider, MockRagProvider, PGVectorRagProvider
-from app.core.config import settings
+from app.infrastructure.events.redis_bus import RedisEventBus
+from app.infrastructure.providers.notification import (
+    EmailProvider,
+    NotificationProvider,
+    SlackProvider,
+    TeamsProvider,
+    WebhookProvider,
+)
+from app.infrastructure.providers.rag import (
+    MockRagProvider,
+    PGVectorRagProvider,
+    RagProvider,
+)
 from app.utils.logger import logger
+
 
 class ProviderRegistry:
     def __init__(self):
-        self._event_buses: dict[str, Type[EventBus]] = {
+        self._event_buses: dict[str, type[EventBus]] = {
             "in_memory": InMemoryEventBus,
             "redis": RedisEventBus,
             "kafka": KafkaEventBus,
         }
         
-        self._caches: dict[str, Type[Cache]] = {
+        self._caches: dict[str, type[Cache]] = {
             "memory": MemoryCache,
             "redis": RedisCache,
         }
         
-        self._notification_providers: dict[str, Type[NotificationProvider]] = {
+        self._notification_providers: dict[str, type[NotificationProvider]] = {
             "email": EmailProvider,
             "slack": SlackProvider,
             "teams": TeamsProvider,
             "webhook": WebhookProvider,
         }
         
-        self._rag_providers: dict[str, Type[RagProvider]] = {
+        self._rag_providers: dict[str, type[RagProvider]] = {
             "mock": MockRagProvider,
             "pgvector": PGVectorRagProvider,
         }

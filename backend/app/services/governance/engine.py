@@ -1,6 +1,6 @@
-from typing import List
-from app.services.governance.models import GovernanceContext, GovernanceDecision, GovernanceRule
+from app.services.governance.models import GovernanceContext, GovernanceDecision
 from app.services.governance.rules import GovernanceRuleset
+
 
 class GovernanceEngine:
     def __init__(self):

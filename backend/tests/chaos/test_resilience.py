@@ -1,5 +1,6 @@
 import unittest
 
+
 class TestChaosEngineering(unittest.TestCase):
     def test_database_failover(self):
         # Deterministic simulation: Kill PG, ensure connection pool falls back to replica

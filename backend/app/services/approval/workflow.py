@@ -1,6 +1,6 @@
-from typing import List, Optional
-from app.services.approval.models import ApprovalChain, ApprovalStage, ApprovalDecision
+from app.services.approval.models import ApprovalChain, ApprovalDecision, ApprovalStage
 from app.services.governance.models import GovernanceDecision
+
 
 class ApprovalWorkflow:
     def __init__(self):
@@ -21,7 +21,7 @@ class ApprovalWorkflow:
         self._chains[workflow_id] = chain
         return chain
 
-    def record_decision(self, workflow_id: str, approver: str, decision: str, notes: Optional[str] = None) -> ApprovalChain:
+    def record_decision(self, workflow_id: str, approver: str, decision: str, notes: str | None = None) -> ApprovalChain:
         chain = self._chains.get(workflow_id)
         if not chain:
             raise ValueError(f"No active approval chain for workflow {workflow_id}")

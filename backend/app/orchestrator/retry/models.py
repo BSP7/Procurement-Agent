@@ -1,6 +1,8 @@
-from typing import Any, Dict, Optional
-from pydantic import BaseModel
 from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel
+
 
 class RetryClassification(str, Enum):
     TRANSIENT = "TRANSIENT"
@@ -15,5 +17,5 @@ class RetryPolicy(BaseModel):
 class RetryContext(BaseModel):
     attempt: int = 0
     classification: RetryClassification = RetryClassification.TRANSIENT
-    last_error: Optional[str] = None
-    context_data: Dict[str, Any] = {}
+    last_error: str | None = None
+    context_data: dict[str, Any] = {}

@@ -3,6 +3,7 @@ from typing import Any
 from app.agents.base.agent import BaseAgent
 from app.utils.logger import logger
 
+
 class SupervisorAgent(BaseAgent):
     def __init__(self, decision_engine=None, reflection_agent=None, retry_manager=None, snapshot_service=None, event_bus=None):
         # We pass llm_gateway and tools dynamically, but for supervisor, it's pure orchestration

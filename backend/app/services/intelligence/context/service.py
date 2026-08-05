@@ -1,6 +1,6 @@
-from typing import Any, Dict
-from app.services.intelligence.context.models import IntelligenceContext, VendorContext
 from app.core.config import settings
+from app.services.intelligence.context.models import IntelligenceContext, VendorContext
+
 
 class IntelligenceContextBuilder:
     def __init__(self, db_session):

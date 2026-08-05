@@ -1,5 +1,7 @@
-from typing import Dict, Any
+from typing import Any
+
 from app.integrations.core import IntegrationProvider
+
 
 class ServiceNowIntegrationProvider(IntegrationProvider):
     def __init__(self, instance_url: str, client_id: str, client_secret: str, is_mock: bool = False):
@@ -13,10 +15,10 @@ class ServiceNowIntegrationProvider(IntegrationProvider):
             return True
         return True
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         return {"status": "healthy", "latency_ms": 55.1, "mock_mode": self.is_mock}
 
-    def sync_procurement_data(self, data: Dict[str, Any]) -> bool:
+    def sync_procurement_data(self, data: dict[str, Any]) -> bool:
         if self.is_mock:
             return True
         # Map to ServiceNow Incident or Request Item

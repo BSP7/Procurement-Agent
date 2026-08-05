@@ -1,7 +1,9 @@
 import time
+
 from fastapi import APIRouter, Depends
-from app.infrastructure.factory import InfrastructureFactory
+
 from app.infrastructure.auth.rbac import standard_access
+from app.infrastructure.factory import InfrastructureFactory
 
 health_router = APIRouter()
 start_time = time.time()

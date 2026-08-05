@@ -1,9 +1,10 @@
-from typing import List
+
 from app.services.governance.models import GovernanceRule
+
 
 class GovernanceRuleset:
     @staticmethod
-    def get_default_rules() -> List[GovernanceRule]:
+    def get_default_rules() -> list[GovernanceRule]:
         return [
             GovernanceRule(
                 rule_id="GOV-IT-001",

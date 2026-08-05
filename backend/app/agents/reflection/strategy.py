@@ -1,5 +1,6 @@
 from app.agents.reflection.models import ReflectionStrategy
 
+
 class StrategyEvaluator:
     @staticmethod
     def is_escalation_required(strategy: ReflectionStrategy) -> bool:

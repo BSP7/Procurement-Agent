@@ -1,5 +1,8 @@
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
+
 from app.infrastructure.events.bus import EventBus
+
 
 class KafkaEventBus(EventBus):
     def __init__(self, bootstrap_servers: str):
