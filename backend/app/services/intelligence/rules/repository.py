@@ -1,8 +1,9 @@
-import json
-from typing import Dict, Optional
-from app.services.intelligence.rules.models import RuleSet
+from typing import Optional
+
 from app.infrastructure.cache.cache import Cache
+from app.services.intelligence.rules.models import RuleSet
 from app.utils.logger import logger
+
 
 class RulesRepository:
     def __init__(self, cache: Cache):
