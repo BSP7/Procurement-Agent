@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     CACHE_PROVIDER: str = "memory"         # Options: memory, redis
     RAG_PROVIDER: str = "mock"             # Options: mock, pgvector
     REDIS_URL: str = "redis://localhost:6379/0"
+    
+    # AI Providers
+    LLM_PROVIDER: str = "openai"           # Options: openai, openrouter, ollama
+    OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
+    OPENAI_MODEL: str = "gpt-4o"
 
     # Security
     SECRET_KEY: str = "supersecretkey_change_in_production"
