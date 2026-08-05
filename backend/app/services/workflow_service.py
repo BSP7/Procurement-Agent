@@ -116,7 +116,7 @@ class WorkflowService:
         if not wf or wf.current_status != "paused":  # type: ignore
             return wf
         # type: ignore
-        current_state: dict[str, Any] = wf.state_json or {}
+        current_state: dict[str, Any] = wf.state_json or {}  # type: ignore
         current_state.update(payload)
 
         wf_repo.update(
@@ -130,7 +130,7 @@ class WorkflowService:
                 db_session = SessionLocal()
                 # Parse back into the Pydantic model if necessary, or pass dict directly
                 # LangGraph accepts dicts if State is TypedDict, but here we use a Pydantic BaseModel.
-                initial_state = ProcurementWorkflowState(**initial_state_dict)
+                initial_state = ProcurementWorkflowState(**initial_state_dict)  # type: ignore
 
                 final_state = None
                 for output in self.graph.stream(initial_state, {"recursion_limit": 50}):

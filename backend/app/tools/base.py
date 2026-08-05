@@ -65,7 +65,7 @@ class EchoTool(BaseTool):
     description = "Echoes the input message"
     input_schema = EchoToolInput
 
-    def _execute(self, message: str) -> str:
+    def _execute(self, message: str) -> str:  # type: ignore
         return f"Echo: {message}"
 
 
