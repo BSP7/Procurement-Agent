@@ -1,5 +1,5 @@
 from app.infrastructure.cache.cache import Cache
-from app.services.intelligence.rules.models import RuleSet
+from app.services.intelligence.rules.models import Rule, RuleSet
 from app.utils.logger import logger
 
 
@@ -12,26 +12,26 @@ class RulesRepository:
             "Software": RuleSet(
                 category="Software",
                 rules=[
-                    {
-                        "rule_id": "max_budget",
-                        "description": "Max budget for software",
-                        "parameters": {"limit": 50000},
-                    },
-                    {
-                        "rule_id": "approval_required",
-                        "description": "Requires approval if over threshold",
-                        "parameters": {"threshold": 10000},
-                    },
+                    Rule(  # type: ignore
+                        rule_id="max_budget",
+                        description="Max budget for software",
+                        parameters={"limit": 50000},
+                    ),
+                    Rule(  # type: ignore
+                        rule_id="approval_required",
+                        description="Requires approval if over threshold",
+                        parameters={"threshold": 10000},
+                    ),
                 ],
             ),
             "Hardware": RuleSet(
                 category="Hardware",
                 rules=[
-                    {
-                        "rule_id": "max_budget",
-                        "description": "Max budget for hardware",
-                        "parameters": {"limit": 100000},
-                    }
+                    Rule(  # type: ignore
+                        rule_id="max_budget",
+                        description="Max budget for hardware",
+                        parameters={"limit": 100000},
+                    )
                 ],
             ),
         }

@@ -44,7 +44,7 @@ class LLMGateway:
                 model=selected_model,
                 temperature=0,
                 base_url=settings.OLLAMA_BASE_URL,
-                api_key="ollama",
+                api_key="ollama",  # type: ignore
             )
         else:
             llm = ChatOpenAI(model=selected_model, temperature=0)

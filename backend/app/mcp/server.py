@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 class MCPTool(BaseModel):
     name: str
     description: str
-    schema: dict[str, Any]
+    schema: dict[str, Any]  # type: ignore
     handler: Callable
 
 

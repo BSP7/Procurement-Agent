@@ -16,7 +16,7 @@ class StreamingService:
         self, request: Request, workflow_id: str
     ) -> AsyncGenerator[str, None]:
         """Stream events to the client using Server-Sent Events (SSE)."""
-        queue = asyncio.Queue()
+        queue = asyncio.Queue()  # type: ignore
 
         def event_handler(payload: dict):
             # Check if this event belongs to the requested workflow

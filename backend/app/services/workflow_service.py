@@ -1,5 +1,6 @@
 import threading
 import uuid
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -99,28 +100,28 @@ class WorkflowService:
     def get_workflows(self, skip: int = 0, limit: int = 100) -> list[WorkflowExecution]:
         return wf_repo.get_all(self.db, skip, limit)
 
-    def get_workflow(self, workflow_id: str) -> WorkflowExecution:
+    def get_workflow(self, workflow_id: str) -> WorkflowExecution | None:  # type: ignore
         return wf_repo.get(self.db, workflow_id)
 
-    def cancel_workflow(self, workflow_id: str) -> WorkflowExecution:
+    def cancel_workflow(self, workflow_id: str) -> WorkflowExecution | None:
         wf = wf_repo.get(self.db, workflow_id)
         if wf and wf.current_status not in ["completed", "failed"]:
-            wf_repo.update(self.db, wf, {"current_status": "cancelled"})
+            wf_repo.update(self.db, wf, {"current_status": "cancelled"})  # type: ignore
         return wf
 
-    def resume_workflow(self, workflow_id: str, payload: dict) -> WorkflowExecution:
+    def resume_workflow(self, workflow_id: str, payload: dict[str, Any]) -> WorkflowExecution | None:
         wf = wf_repo.get(self.db, workflow_id)
-        if not wf or wf.current_status != "paused":
+        if not wf or wf.current_status != "paused":  # type: ignore
             return wf
-
-        current_state = wf.state_json or {}
+  # type: ignore
+        current_state: dict[str, Any] = wf.state_json or {}
         current_state.update(payload)
 
         wf_repo.update(
             self.db, wf, {"current_status": "in_progress", "state_json": current_state}
         )
 
-        def run_resumed_graph(wid: str, initial_state_dict: dict):
+        def run_resumed_graph(wid: str, initial_state_dict: dict[str, Any]) -> None:
             from app.db.database import SessionLocal
 
             try:

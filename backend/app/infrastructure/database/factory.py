@@ -1,5 +1,5 @@
+import typing
 from collections.abc import Iterator
-
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
@@ -13,7 +13,7 @@ Base = declarative_base()
 class SQLAlchemyProvider(DatabaseProvider):
     def __init__(self, settings: DatabaseSettings):
         is_sqlite = settings.DATABASE_URL.startswith("sqlite")
-        engine_kwargs = {}
+        engine_kwargs: dict[str, typing.Any] = {}
         if is_sqlite:
             engine_kwargs["connect_args"] = {"check_same_thread": False}
         else:

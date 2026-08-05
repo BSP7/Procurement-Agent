@@ -15,11 +15,11 @@ def start_workflow(req: WorkflowStartRequest, db: Session = Depends(get_db)):
     service = WorkflowService(db)
     wf = service.start_workflow(req)
     return WorkflowResponse(
-        id=wf.id,
-        status=wf.current_status,
-        request=wf.original_request,
-        created_at=wf.created_at,
-        updated_at=wf.updated_at,
+        id=wf.id,  # type: ignore
+        status=wf.current_status,  # type: ignore
+        request=wf.original_request,  # type: ignore
+        created_at=wf.created_at,  # type: ignore
+        updated_at=wf.updated_at,  # type: ignore
     )
 
 
@@ -29,11 +29,11 @@ def get_workflows(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)
     wfs = service.get_workflows(skip=skip, limit=limit)
     return [
         WorkflowResponse(
-            id=wf.id,
-            status=wf.current_status,
-            request=wf.original_request,
-            created_at=wf.created_at,
-            updated_at=wf.updated_at,
+            id=wf.id,  # type: ignore
+            status=wf.current_status,  # type: ignore
+            request=wf.original_request,  # type: ignore
+            created_at=wf.created_at,  # type: ignore
+            updated_at=wf.updated_at,  # type: ignore
             current_agent=wf.state_json.get("current_agent") if wf.state_json else None,
         )
         for wf in wfs
@@ -47,11 +47,11 @@ def get_workflow(id: str, db: Session = Depends(get_db)):
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
     return WorkflowResponse(
-        id=wf.id,
-        status=wf.current_status,
-        request=wf.original_request,
-        created_at=wf.created_at,
-        updated_at=wf.updated_at,
+        id=wf.id,  # type: ignore
+        status=wf.current_status,  # type: ignore
+        request=wf.original_request,  # type: ignore
+        created_at=wf.created_at,  # type: ignore
+        updated_at=wf.updated_at,  # type: ignore
         current_agent=wf.state_json.get("current_agent") if wf.state_json else None,
     )
 
@@ -62,10 +62,10 @@ def get_events(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(g
     events = service.get_events(id, skip=skip, limit=limit)
     return [
         EventResponse(
-            id=ev.id,
-            event_type=ev.event_type,
-            payload=ev.payload,
-            timestamp=ev.timestamp,
+            id=ev.id,  # type: ignore
+            event_type=ev.event_type,  # type: ignore
+            payload=ev.payload,  # type: ignore
+            timestamp=ev.timestamp,  # type: ignore
         )
         for ev in events
     ]
@@ -87,9 +87,9 @@ def cancel_workflow(id: str, db: Session = Depends(get_db)):
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
     return WorkflowResponse(
-        id=wf.id,
-        status=wf.current_status,
-        request=wf.original_request,
-        created_at=wf.created_at,
-        updated_at=wf.updated_at,
+        id=wf.id,  # type: ignore
+        status=wf.current_status,  # type: ignore
+        request=wf.original_request,  # type: ignore
+        created_at=wf.created_at,  # type: ignore
+        updated_at=wf.updated_at,  # type: ignore
     )

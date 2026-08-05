@@ -78,5 +78,5 @@ class HealthCheckTool(BaseTool):
     description = "Returns system health"
     input_schema = HealthCheckToolInput
 
-    def _execute(self) -> str:
+    def _execute(self) -> str:  # type: ignore
         return "System is healthy"

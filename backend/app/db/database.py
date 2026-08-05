@@ -1,8 +1,10 @@
-from app.infrastructure.database.factory import DatabaseFactory
+from typing import cast
+
+from app.infrastructure.database.factory import Base, DatabaseFactory, SQLAlchemyProvider
 from app.infrastructure.database.settings import DatabaseSettings
 
 db_settings = DatabaseSettings()
-provider = DatabaseFactory.get_provider(db_settings)
+provider = cast(SQLAlchemyProvider, DatabaseFactory.get_provider(db_settings))
 SessionLocal = provider.SessionLocal
 engine = provider.engine
 

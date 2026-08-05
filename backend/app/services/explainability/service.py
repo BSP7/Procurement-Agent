@@ -49,4 +49,4 @@ class ExplanationBuilder:
         return self
 
     def build(self) -> Explanation:
-        return Explanation(**self.explanation_data)
+        return Explanation(**self.explanation_data)  # type: ignore

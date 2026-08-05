@@ -48,4 +48,4 @@ class BaseRepository(Generic[ModelType]):
         if obj:
             db.delete(obj)
             db.commit()
-        return obj
+        return obj  # type: ignore

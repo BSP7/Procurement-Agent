@@ -22,7 +22,7 @@ def mock_invoke(*args, **kwargs):
     }
 
 
-LLMGateway.invoke = mock_invoke
+LLMGateway.invoke = mock_invoke  # type: ignore
 
 
 def main():

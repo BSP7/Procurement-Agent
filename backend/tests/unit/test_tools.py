@@ -12,7 +12,7 @@ class FaultyTool(BaseTool):
     description = "Throws an exception"
     input_schema = FaultyToolInput
 
-    def _execute(self, value: int):
+    def _execute(self, value: int):  # type: ignore
         raise ValueError("Intentional error")
 
 

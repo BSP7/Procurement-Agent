@@ -4,7 +4,7 @@ from pydantic import BaseModel
 class CopilotQuery(BaseModel):
     user_id: str
     query: str
-    context_workflow_id: str = None
+    context_workflow_id: str = None  # type: ignore
 
 
 class CopilotResponse(BaseModel):

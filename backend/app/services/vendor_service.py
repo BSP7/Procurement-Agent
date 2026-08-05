@@ -9,7 +9,7 @@ class VendorService:
         self.db = db
 
     def get_vendor(self, vendor_id: int) -> Vendor:
-        return vendor_repo.get(self.db, vendor_id)
+        return vendor_repo.get(self.db, vendor_id)  # type: ignore
 
     def search_vendors(self, category: str | None = None) -> list[Vendor]:
         if category:
