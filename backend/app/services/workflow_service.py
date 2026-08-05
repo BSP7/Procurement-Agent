@@ -109,11 +109,13 @@ class WorkflowService:
             wf_repo.update(self.db, wf, {"current_status": "cancelled"})  # type: ignore
         return wf
 
-    def resume_workflow(self, workflow_id: str, payload: dict[str, Any]) -> WorkflowExecution | None:
+    def resume_workflow(
+        self, workflow_id: str, payload: dict[str, Any]
+    ) -> WorkflowExecution | None:
         wf = wf_repo.get(self.db, workflow_id)
         if not wf or wf.current_status != "paused":  # type: ignore
             return wf
-  # type: ignore
+        # type: ignore
         current_state: dict[str, Any] = wf.state_json or {}
         current_state.update(payload)
 
