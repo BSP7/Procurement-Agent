@@ -17,3 +17,4 @@ ignore = ["B008", "BLE001"] # B008 for FastAPI Depends, BLE001 for broad excepti
 python_version = "3.11"
 ignore_missing_imports = true
 strict = true
+explicit_package_bases = true
