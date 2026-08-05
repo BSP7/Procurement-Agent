@@ -14,4 +14,5 @@ class EventDispatcherFacade:
         payload = event.dict() if hasattr(event, "dict") else {"data": str(event)}
         bus.publish(event_name, payload)
 
+
 dispatcher = EventDispatcherFacade()

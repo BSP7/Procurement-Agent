@@ -9,6 +9,7 @@ from app.infrastructure.database.settings import DatabaseSettings
 # This base is imported by models
 Base = declarative_base()
 
+
 class SQLAlchemyProvider(DatabaseProvider):
     def __init__(self, settings: DatabaseSettings):
         is_sqlite = settings.DATABASE_URL.startswith("sqlite")
@@ -21,7 +22,9 @@ class SQLAlchemyProvider(DatabaseProvider):
             engine_kwargs["pool_pre_ping"] = settings.POOL_PRE_PING
 
         self.engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
-        self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
+        self.SessionLocal = sessionmaker(
+            autocommit=False, autoflush=False, bind=self.engine
+        )
 
     def get_session(self) -> Iterator[Session]:
         db = self.SessionLocal()
@@ -29,6 +32,7 @@ class SQLAlchemyProvider(DatabaseProvider):
             yield db
         finally:
             db.close()
+
 
 class DatabaseFactory:
     _provider = None

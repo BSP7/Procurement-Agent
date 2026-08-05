@@ -15,9 +15,7 @@ class TelemetryService:
         if not settings.ENABLE_TELEMETRY:
             return
 
-        resource = Resource(attributes={
-            "service.name": settings.PROJECT_NAME
-        })
+        resource = Resource(attributes={"service.name": settings.PROJECT_NAME})
 
         provider = TracerProvider(resource=resource)
         processor = BatchSpanProcessor(OTLPSpanExporter())

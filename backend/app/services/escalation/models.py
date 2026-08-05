@@ -9,11 +9,13 @@ class EscalationPolicy(BaseModel):
     escalate_to: str
     requires_notification: bool = True
 
+
 class DelegationRule(BaseModel):
     original_approver: str
     delegated_approver: str
     start_date: datetime
     end_date: datetime
+
 
 class SLAStatus(BaseModel):
     workflow_id: str

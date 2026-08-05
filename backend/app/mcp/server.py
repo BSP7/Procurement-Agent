@@ -6,11 +6,13 @@ from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
+
 class MCPTool(BaseModel):
     name: str
     description: str
     schema: dict[str, Any]
     handler: Callable
+
 
 class MCPServer:
     def __init__(self, name: str):
@@ -26,24 +28,33 @@ class MCPServer:
             raise ValueError(f"Tool {name} not found on MCP server {self.name}")
         return self.tools[name].handler(**params)
 
+
 class ProcurementMCPServer(MCPServer):
     def __init__(self):
         super().__init__("Procurement_MCP")
         self._setup_tools()
 
     def _setup_tools(self):
-        self.register_tool(MCPTool(
-            name="create_purchase_order",
-            description="Generate a purchase order for a specific workflow",
-            schema={"workflow_id": "string", "vendor_id": "string", "amount": "number"},
-            handler=self._handle_create_po
-        ))
-        self.register_tool(MCPTool(
-            name="search_vendor",
-            description="Search for a vendor in the enterprise registry",
-            schema={"query": "string"},
-            handler=self._handle_search_vendor
-        ))
+        self.register_tool(
+            MCPTool(
+                name="create_purchase_order",
+                description="Generate a purchase order for a specific workflow",
+                schema={
+                    "workflow_id": "string",
+                    "vendor_id": "string",
+                    "amount": "number",
+                },
+                handler=self._handle_create_po,
+            )
+        )
+        self.register_tool(
+            MCPTool(
+                name="search_vendor",
+                description="Search for a vendor in the enterprise registry",
+                schema={"query": "string"},
+                handler=self._handle_search_vendor,
+            )
+        )
 
     def _handle_create_po(self, workflow_id: str, vendor_id: str, amount: float):
         # Implementation mocking the orchestration call

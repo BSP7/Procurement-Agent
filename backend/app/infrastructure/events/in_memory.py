@@ -8,7 +8,9 @@ from app.utils.logger import logger
 
 class InMemoryEventBus(EventBus):
     def __init__(self):
-        self._subscribers: dict[str, list[Callable[[dict[str, Any]], None]]] = defaultdict(list)
+        self._subscribers: dict[str, list[Callable[[dict[str, Any]], None]]] = (
+            defaultdict(list)
+        )
 
     def publish(self, event_type: str, payload: dict[str, Any]) -> None:
         logger.info(f"Publishing {event_type} via InMemoryEventBus")
@@ -18,5 +20,7 @@ class InMemoryEventBus(EventBus):
             except Exception as e:
                 logger.error(f"Subscriber error for {event_type}: {e}")
 
-    def subscribe(self, event_type: str, callback: Callable[[dict[str, Any]], None]) -> None:
+    def subscribe(
+        self, event_type: str, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
         self._subscribers[event_type].append(callback)

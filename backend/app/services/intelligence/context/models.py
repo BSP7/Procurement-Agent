@@ -12,6 +12,7 @@ class VendorContext(BaseModel):
     certifications: list[str] = Field(default_factory=list)
     historical_failures: int = 0
 
+
 class IntelligenceContext(BaseModel):
     workflow_id: str
     procurement_category: str | None = None

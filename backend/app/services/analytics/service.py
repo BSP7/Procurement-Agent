@@ -22,8 +22,9 @@ class AnalyticsService:
             retry_frequency=0.04,
             cost_per_workflow=2.15,
             token_consumption=8500000,
-            sla_compliance_rate=0.96
+            sla_compliance_rate=0.96,
         )
+
 
 class KPIEngine:
     @staticmethod

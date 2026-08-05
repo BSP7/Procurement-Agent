@@ -4,7 +4,7 @@ from app.services.audit.models import AuditEvent
 class AuditRepository:
     def __init__(self, db_session):
         self.db = db_session
-        self._store = [] # Mock in-memory for prototype
+        self._store = []  # Mock in-memory for prototype
 
     def save(self, event: AuditEvent):
         # Immutable append

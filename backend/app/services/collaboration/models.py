@@ -12,6 +12,7 @@ class WorkflowComment(BaseModel):
     mentions: list[str] = Field(default_factory=list)
     attachments: list[str] = Field(default_factory=list)
 
+
 class DiscussionThread(BaseModel):
     thread_id: str
     workflow_id: str

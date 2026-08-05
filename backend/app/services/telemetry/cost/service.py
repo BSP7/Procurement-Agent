@@ -9,7 +9,7 @@ class CostManager:
         self.event_bus = event_bus
         self.daily_limit_cents = 5000  # $50.00 equivalent
         self.current_daily_spend = 0
-        
+
         self.event_bus.subscribe("llm_called", self._handle_llm_called)
 
     def _handle_llm_called(self, payload: dict[str, Any]):
@@ -26,8 +26,11 @@ class CostManager:
         )
 
         if self.current_daily_spend >= self.daily_limit_cents:
-            self.event_bus.publish("cost_threshold_exceeded", {
-                "limit": self.daily_limit_cents,
-                "current_spend": self.current_daily_spend,
-                "workflow_id": workflow_id
-            })
+            self.event_bus.publish(
+                "cost_threshold_exceeded",
+                {
+                    "limit": self.daily_limit_cents,
+                    "current_spend": self.current_daily_spend,
+                    "workflow_id": workflow_id,
+                },
+            )

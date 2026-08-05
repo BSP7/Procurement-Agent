@@ -9,7 +9,7 @@ class DecisionEngine:
         self,
         context_builder: IntelligenceContextBuilder,
         policy_engine: PolicyEngine,
-        risk_engine: RiskEngine
+        risk_engine: RiskEngine,
     ):
         self.context_builder = context_builder
         self.policy_engine = policy_engine
@@ -26,7 +26,9 @@ class DecisionEngine:
         # Aggregate Results
         decision = "PROCEED"
         approval_required = policy_res.approval_required
-        recommendations = list(policy_res.recommendations) + list(risk_res.mitigation_actions)
+        recommendations = list(policy_res.recommendations) + list(
+            risk_res.mitigation_actions
+        )
 
         # High risk demands approval regardless of policy budget thresholds
         if risk_res.risk_level in ["HIGH", "CRITICAL"]:
@@ -47,5 +49,5 @@ class DecisionEngine:
             risk_result=risk_res,
             approval_required=approval_required,
             recommended_actions=recommendations,
-            enterprise_summary=summary
+            enterprise_summary=summary,
         )

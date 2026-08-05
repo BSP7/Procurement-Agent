@@ -12,7 +12,9 @@ class StreamingService:
     def __init__(self):
         self.bus = InfrastructureFactory.get_event_bus()
 
-    async def stream_events(self, request: Request, workflow_id: str) -> AsyncGenerator[str, None]:
+    async def stream_events(
+        self, request: Request, workflow_id: str
+    ) -> AsyncGenerator[str, None]:
         """Stream events to the client using Server-Sent Events (SSE)."""
         queue = asyncio.Queue()
 
@@ -23,10 +25,12 @@ class StreamingService:
                 try:
                     queue.put_nowait(payload)
                 except asyncio.QueueFull:
-                    logger.warning(f"SSE Queue full for workflow {workflow_id}, dropping event.")
+                    logger.warning(
+                        f"SSE Queue full for workflow {workflow_id}, dropping event."
+                    )
 
         event_types = ["workflow_updated", "agent_executed", "tool_executed"]
-        
+
         for et in event_types:
             self.bus.subscribe(et, event_handler)
 
@@ -35,7 +39,9 @@ class StreamingService:
         try:
             while True:
                 if await request.is_disconnected():
-                    logger.info(f"Client disconnected from stream for workflow {workflow_id}")
+                    logger.info(
+                        f"Client disconnected from stream for workflow {workflow_id}"
+                    )
                     break
 
                 try:

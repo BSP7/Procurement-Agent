@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, Field
 
 
@@ -7,6 +6,7 @@ class ReflectionStrategy(BaseModel):
     alternate_prompt: str | None = None
     alternate_model: str | None = None
     alternate_tools: list[str] = Field(default_factory=list)
+
 
 class ReflectionResult(BaseModel):
     is_resolved: bool

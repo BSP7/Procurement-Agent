@@ -5,7 +5,14 @@ from app.utils.logger import logger
 
 
 class SupervisorAgent(BaseAgent):
-    def __init__(self, decision_engine=None, reflection_agent=None, retry_manager=None, snapshot_service=None, event_bus=None):
+    def __init__(
+        self,
+        decision_engine=None,
+        reflection_agent=None,
+        retry_manager=None,
+        snapshot_service=None,
+        event_bus=None,
+    ):
         # We pass llm_gateway and tools dynamically, but for supervisor, it's pure orchestration
         super().__init__("Supervisor", llm_gateway=None)
         self.decision_engine = decision_engine
@@ -16,7 +23,7 @@ class SupervisorAgent(BaseAgent):
 
     def _run(self, state: dict[str, Any]) -> dict[str, Any]:
         workflow_id = state.get("workflow_id", "unknown")
-        
+
         # Check if we were just resumed from HITL
         if state.get("workflow_status") == "paused":
             approval_decision = state.get("human_approval_decision")
@@ -26,7 +33,9 @@ class SupervisorAgent(BaseAgent):
                 return state
             # If APPROVED, we just resume
             state["workflow_status"] = "in_progress"
-            logger.info(f"Supervisor: Resuming workflow {workflow_id} after human approval.")
+            logger.info(
+                f"Supervisor: Resuming workflow {workflow_id} after human approval."
+            )
 
         # Evaluate enterprise decision before proceeding
         if self.decision_engine:
@@ -35,16 +44,25 @@ class SupervisorAgent(BaseAgent):
                 state["workflow_status"] = "failed"
                 state["current_agent"] = "end"
                 return state
-                
-            if decision.overall_decision == "REQUIRES_APPROVAL" and state.get("workflow_status") != "paused":
-                logger.info(f"Supervisor: Workflow {workflow_id} requires human approval. Pausing.")
+
+            if (
+                decision.overall_decision == "REQUIRES_APPROVAL"
+                and state.get("workflow_status") != "paused"
+            ):
+                logger.info(
+                    f"Supervisor: Workflow {workflow_id} requires human approval. Pausing."
+                )
                 state["workflow_status"] = "paused"
-                
+
                 if self.snapshot_service:
-                    self.snapshot_service.save_checkpoint(workflow_id, "before_approval", state)
+                    self.snapshot_service.save_checkpoint(
+                        workflow_id, "before_approval", state
+                    )
                 if self.event_bus:
-                    self.event_bus.publish("approval_required", {"workflow_id": workflow_id})
-                
+                    self.event_bus.publish(
+                        "approval_required", {"workflow_id": workflow_id}
+                    )
+
                 return state
 
         # Proceed with execution plan
@@ -77,6 +95,8 @@ class SupervisorAgent(BaseAgent):
 
         # Persist checkpoint before moving on
         if self.snapshot_service and next_agent != "end":
-            self.snapshot_service.save_checkpoint(workflow_id, f"before_{next_agent}", state)
+            self.snapshot_service.save_checkpoint(
+                workflow_id, f"before_{next_agent}", state
+            )
 
         return state

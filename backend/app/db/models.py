@@ -75,6 +75,7 @@ class PurchaseOrder(Base):
     pdf_path = Column(String)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+
 class BillingRecord(Base):
     __tablename__ = "billing_records"
     id = Column(Integer, primary_key=True, index=True)

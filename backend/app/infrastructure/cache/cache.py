@@ -15,6 +15,7 @@ class Cache(abc.ABC):
     def delete(self, key: str) -> None:
         """Delete a value from the cache."""
 
+
 class MemoryCache(Cache):
     def __init__(self):
         self._store: dict[str, Any] = {}
@@ -29,10 +30,12 @@ class MemoryCache(Cache):
     def delete(self, key: str) -> None:
         self._store.pop(key, None)
 
+
 class RedisCache(Cache):
     def __init__(self, redis_url: str):
         try:
             import redis
+
             self.redis_client = redis.Redis.from_url(redis_url, decode_responses=True)
         except ImportError:
             raise ImportError("redis package not installed")

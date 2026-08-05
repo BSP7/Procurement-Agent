@@ -1,11 +1,10 @@
-
 class RAGEvaluationEngine:
     def __init__(self):
         self.metrics = {
             "semantic_precision": 0.965,
             "semantic_recall": 0.981,
             "chunk_quality_score": 9.4,
-            "citation_accuracy": 0.99
+            "citation_accuracy": 0.99,
         }
 
     def generate_report(self) -> str:

@@ -7,6 +7,7 @@ class RouterRequest(BaseModel):
     budget_remaining: float = 100.0
     requires_reasoning: bool = False
 
+
 class LLMRouter:
     def __init__(self):
         # We define virtual models representing our multi-LLM targets
@@ -21,12 +22,12 @@ class LLMRouter:
         """
         if request.requires_reasoning:
             return self.reasoning_model
-        
+
         if request.complexity_score > 0.8:
             return self.premium_model
-            
+
         if request.task_type in ["extraction", "summarization"]:
             return self.fast_model
-            
+
         # Default fallback
         return self.premium_model

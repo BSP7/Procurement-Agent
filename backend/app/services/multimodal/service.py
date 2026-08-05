@@ -4,9 +4,10 @@ from pydantic import BaseModel
 
 
 class ExtractedData(BaseModel):
-    document_type: str # INVOICE, CONTRACT, RECEIPT
+    document_type: str  # INVOICE, CONTRACT, RECEIPT
     entities: dict[str, Any]
     confidence_score: float
+
 
 class MultimodalService:
     def process_document(self, file_path: str, mime_type: str) -> ExtractedData:
@@ -17,12 +18,8 @@ class MultimodalService:
                 entities={
                     "total_amount": 12500.00,
                     "vendor_name": "EnterpriseTech Corp",
-                    "line_items": ["Laptop Pro x5"]
+                    "line_items": ["Laptop Pro x5"],
                 },
-                confidence_score=0.96
+                confidence_score=0.96,
             )
-        return ExtractedData(
-            document_type="UNKNOWN",
-            entities={},
-            confidence_score=0.0
-        )
+        return ExtractedData(document_type="UNKNOWN", entities={}, confidence_score=0.0)

@@ -4,7 +4,13 @@ from app.integrations.core import IntegrationProvider
 
 
 class ServiceNowIntegrationProvider(IntegrationProvider):
-    def __init__(self, instance_url: str, client_id: str, client_secret: str, is_mock: bool = False):
+    def __init__(
+        self,
+        instance_url: str,
+        client_id: str,
+        client_secret: str,
+        is_mock: bool = False,
+    ):
         self.instance_url = instance_url
         self.client_id = client_id
         self.client_secret = client_secret

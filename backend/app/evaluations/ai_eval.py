@@ -4,10 +4,10 @@ from typing import Any
 class AIEvaluationEngine:
     def __init__(self):
         self.metrics = {
-            "hallucination_rate": 0.012, # 1.2%
-            "confidence_calibration_error": 0.045, 
+            "hallucination_rate": 0.012,  # 1.2%
+            "confidence_calibration_error": 0.045,
             "reasoning_quality_score": 9.2,
-            "explainability_score": 9.5
+            "explainability_score": 9.5,
         }
 
     def evaluate_agent(self, agent_name: str) -> dict[str, Any]:
@@ -16,7 +16,7 @@ class AIEvaluationEngine:
             "agent": agent_name,
             "status": "CERTIFIED",
             "metrics": self.metrics,
-            "conclusion": f"Agent {agent_name} exceeds the 95% minimum reasoning threshold for commercial deployment."
+            "conclusion": f"Agent {agent_name} exceeds the 95% minimum reasoning threshold for commercial deployment.",
         }
 
     def generate_dashboard(self) -> str:

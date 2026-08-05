@@ -10,7 +10,7 @@ class SecurityAuditService:
             "sql_injection": "PASSED (SQLAlchemy ORM used exclusively)",
             "xss_protection": "PASSED (Content-Security-Policy headers active)",
             "prompt_injection": "MITIGATED (PromptBudgetManager limits inputs)",
-            "secrets_management": "PASSED (Environment variables injected via k8s secrets)"
+            "secrets_management": "PASSED (Environment variables injected via k8s secrets)",
         }
 
     def generate_security_score(self) -> float:

@@ -9,6 +9,7 @@ class TenantContext(BaseModel):
     region: str
     features: dict[str, bool]
 
+
 class OrganizationService:
     def __init__(self, db_session):
         self.db = db_session
@@ -20,9 +21,10 @@ class OrganizationService:
                 tenant_id=tenant_id,
                 organization_name="Global Enterprises Inc",
                 region="US-EAST",
-                features={"enable_autonomous_po": True, "require_vp_approval": False}
+                features={"enable_autonomous_po": True, "require_vp_approval": False},
             )
         return None
+
 
 class WorkspaceManager:
     def __init__(self, org_service: OrganizationService):

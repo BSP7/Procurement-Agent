@@ -9,5 +9,7 @@ class EventBus(abc.ABC):
         """Publish an event to the bus."""
 
     @abc.abstractmethod
-    def subscribe(self, event_type: str, callback: Callable[[dict[str, Any]], None]) -> None:
+    def subscribe(
+        self, event_type: str, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
         """Subscribe a callback to an event type."""

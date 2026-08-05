@@ -10,20 +10,23 @@ class AutonomousOrchestrator:
         # Determine if the workflow can run autonomously without human intervention
         cost = workflow_state.get("total_cost", 0.0)
         confidence = workflow_state.get("ai_confidence", 1.0)
-        
+
         # Policy evaluation (Mock deterministic check)
         if cost > 50000:
-            return False # Requires human
-            
-        return confidence >= 0.85 # fully autonomous
-        
+            return False  # Requires human
+
+        return confidence >= 0.85  # fully autonomous
+
     def step(self, workflow_state: dict[str, Any]):
         if self.evaluate_autonomy(workflow_state):
             # Auto-execute MCP Tool
-            return self.mcp.execute_tool("create_purchase_order", {
-                "workflow_id": workflow_state.get("workflow_id"),
-                "vendor_id": workflow_state.get("selected_vendor"),
-                "amount": workflow_state.get("total_cost")
-            })
+            return self.mcp.execute_tool(
+                "create_purchase_order",
+                {
+                    "workflow_id": workflow_state.get("workflow_id"),
+                    "vendor_id": workflow_state.get("selected_vendor"),
+                    "amount": workflow_state.get("total_cost"),
+                },
+            )
         else:
             return {"status": "paused", "reason": "human_approval_required"}

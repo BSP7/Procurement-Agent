@@ -8,7 +8,9 @@ class WorkflowExecutionRepository(BaseRepository[WorkflowExecution]):
     def __init__(self):
         super().__init__(WorkflowExecution)
 
-    def get_all(self, db: Session, skip: int = 0, limit: int = 100) -> list[WorkflowExecution]:
+    def get_all(
+        self, db: Session, skip: int = 0, limit: int = 100
+    ) -> list[WorkflowExecution]:
         return db.query(WorkflowExecution).offset(skip).limit(limit).all()
 
 
@@ -16,11 +18,14 @@ class AgentExecutionRepository(BaseRepository[AgentExecution]):
     def __init__(self):
         super().__init__(AgentExecution)
 
-    def get_by_workflow(self, db: Session, workflow_id: str, skip: int = 0, limit: int = 100) -> list[AgentExecution]:
+    def get_by_workflow(
+        self, db: Session, workflow_id: str, skip: int = 0, limit: int = 100
+    ) -> list[AgentExecution]:
         return (
             db.query(AgentExecution)
             .filter(AgentExecution.workflow_id == workflow_id)
-            .offset(skip).limit(limit)
+            .offset(skip)
+            .limit(limit)
             .all()
         )
 
@@ -29,8 +34,16 @@ class EventLogRepository(BaseRepository[EventLog]):
     def __init__(self):
         super().__init__(EventLog)
 
-    def get_by_workflow(self, db: Session, workflow_id: str, skip: int = 0, limit: int = 100) -> list[EventLog]:
-        return db.query(EventLog).filter(EventLog.workflow_id == workflow_id).offset(skip).limit(limit).all()
+    def get_by_workflow(
+        self, db: Session, workflow_id: str, skip: int = 0, limit: int = 100
+    ) -> list[EventLog]:
+        return (
+            db.query(EventLog)
+            .filter(EventLog.workflow_id == workflow_id)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
 
 
 class PurchaseOrderRepository(BaseRepository[PurchaseOrder]):

@@ -23,24 +23,26 @@ app = FastAPI(
 
 TelemetryService.setup_telemetry(app)
 
+
 @app.middleware("http")
 async def add_correlation_id_and_log(request: Request, call_next):
     correlation_id = request.headers.get("X-Correlation-ID", str(uuid.uuid4()))
     correlation_id_var.set(correlation_id)
-    
+
     start_time = time.time()
     logger.info(f"Incoming request: {request.method} {request.url.path}")
-    
+
     response = await call_next(request)
-    
+
     process_time = time.time() - start_time
     response.headers["X-Correlation-ID"] = correlation_id
-    
+
     logger.info(
         f"Completed request: {request.method} {request.url.path}",
-        extra={"status": response.status_code, "latency": process_time}
+        extra={"status": response.status_code, "latency": process_time},
     )
     return response
+
 
 @app.exception_handler(ProcurementException)
 async def procurement_exception_handler(request: Request, exc: ProcurementException):
@@ -50,13 +52,18 @@ async def procurement_exception_handler(request: Request, exc: ProcurementExcept
         content={"error": exc.message, "correlation_id": correlation_id_var.get()},
     )
 
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled Exception: {exc!s}")
     return JSONResponse(
         status_code=500,
-        content={"error": "Internal Server Error", "correlation_id": correlation_id_var.get()},
+        content={
+            "error": "Internal Server Error",
+            "correlation_id": correlation_id_var.get(),
+        },
     )
+
 
 if settings.BACKEND_CORS_ORIGINS:
     app.add_middleware(

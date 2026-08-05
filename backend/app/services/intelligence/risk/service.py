@@ -22,10 +22,12 @@ class RiskEngine:
                 score += 30
                 factors.append(f"Low vendor reliability: {reliability}")
                 actions.append("Consider alternative vendors if urgency is high.")
-            
+
             if context.vendor.historical_failures > 2:
                 score += 20
-                factors.append(f"Vendor has {context.vendor.historical_failures} historical failures.")
+                factors.append(
+                    f"Vendor has {context.vendor.historical_failures} historical failures."
+                )
                 actions.append("Require strict SLA penalties in contract.")
 
         # Determine level
@@ -43,5 +45,5 @@ class RiskEngine:
             risk_level=level,
             confidence=1.0,
             contributing_factors=factors,
-            mitigation_actions=actions
+            mitigation_actions=actions,
         )

@@ -23,7 +23,7 @@ class StructuredLogger(logging.Logger):
     ):
         if extra is None:
             extra = {}
-            
+
         log_entry = {
             "timestamp": datetime.now(UTC).isoformat(),
             "level": logging.getLevelName(level),
@@ -36,7 +36,7 @@ class StructuredLogger(logging.Logger):
             "status": extra.get("status"),
             "message": str(msg),
         }
-        
+
         # Filter None
         log_entry = {k: v for k, v in log_entry.items() if v is not None}
         super()._log(

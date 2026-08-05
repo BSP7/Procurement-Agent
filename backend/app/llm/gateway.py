@@ -21,24 +21,30 @@ class LLMGateway:
         stop=stop_after_attempt(3),
         reraise=True,
     )
-    def invoke(self, system_prompt: str, user_prompt: str, router_request: RouterRequest | None = None, preferred_model: str | None = None) -> dict[str, Any]:
+    def invoke(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        router_request: RouterRequest | None = None,
+        preferred_model: str | None = None,
+    ) -> dict[str, Any]:
         start_time = time.time()
-        
+
         selected_model = preferred_model or self.model_name
         if router_request:
             selected_model = self.router.route(router_request)
             logger.info(f"LLMRouter dynamically selected model: {selected_model}")
-            
+
         # In a real enterprise system, we would instantiate the model based on provider (Anthropic, Azure, OpenAI)
         # For this prototype we will force the model string into ChatOpenAI.
         if settings.LLM_PROVIDER.lower() == "ollama":
             # Override router with the locally configured Ollama model
             selected_model = settings.OPENAI_MODEL or selected_model
             llm = ChatOpenAI(
-                model=selected_model, 
-                temperature=0, 
-                base_url=settings.OLLAMA_BASE_URL, 
-                api_key="ollama"
+                model=selected_model,
+                temperature=0,
+                base_url=settings.OLLAMA_BASE_URL,
+                api_key="ollama",
             )
         else:
             llm = ChatOpenAI(model=selected_model, temperature=0)
@@ -58,7 +64,7 @@ class LLMGateway:
             cost = self._calculate_cost(
                 token_usage.get("prompt_tokens", 0),
                 token_usage.get("completion_tokens", 0),
-                selected_model
+                selected_model,
             )
 
             result = {
@@ -76,9 +82,13 @@ class LLMGateway:
             logger.error(f"LLM Gateway invocation failed: {e}")
             raise
 
-    def _calculate_cost(self, prompt_tokens: int, completion_tokens: int, model: str) -> float:
+    def _calculate_cost(
+        self, prompt_tokens: int, completion_tokens: int, model: str
+    ) -> float:
         if model == "gpt-4o":
             return (prompt_tokens * 0.005 / 1000) + (completion_tokens * 0.015 / 1000)
         elif model == "gpt-4o-mini":
-            return (prompt_tokens * 0.00015 / 1000) + (completion_tokens * 0.0006 / 1000)
+            return (prompt_tokens * 0.00015 / 1000) + (
+                completion_tokens * 0.0006 / 1000
+            )
         return 0.0

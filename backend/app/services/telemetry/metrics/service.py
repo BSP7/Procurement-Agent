@@ -13,7 +13,9 @@ class MetricsService:
     def _handle_workflow_completed(self, payload: dict[str, Any]):
         workflow_id = payload.get("workflow_id")
         duration = payload.get("duration")
-        logger.info(f"Metrics: Workflow {workflow_id} completed successfully in {duration}s")
+        logger.info(
+            f"Metrics: Workflow {workflow_id} completed successfully in {duration}s"
+        )
         # In the future, persist to a metrics time-series DB table
 
     def _handle_workflow_failed(self, payload: dict[str, Any]):

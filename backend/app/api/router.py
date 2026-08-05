@@ -72,7 +72,9 @@ def get_events(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(g
 
 
 @api_router.get("/workflows/{id}/executions")
-def get_executions(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def get_executions(
+    id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)
+):
     service = WorkflowService(db)
     # Just returning raw dicts for brevity, normally you'd use a response model
     return service.get_executions(id, skip=skip, limit=limit)

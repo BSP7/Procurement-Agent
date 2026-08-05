@@ -1,4 +1,3 @@
-
 from pydantic import AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -22,12 +21,12 @@ class Settings(BaseSettings):
 
     # Infrastructure Providers
     EVENT_BUS_PROVIDER: str = "in_memory"  # Options: in_memory, redis, kafka
-    CACHE_PROVIDER: str = "memory"         # Options: memory, redis
-    RAG_PROVIDER: str = "mock"             # Options: mock, pgvector
+    CACHE_PROVIDER: str = "memory"  # Options: memory, redis
+    RAG_PROVIDER: str = "mock"  # Options: mock, pgvector
     REDIS_URL: str = "redis://localhost:6379/0"
-    
+
     # AI Providers
-    LLM_PROVIDER: str = "openai"           # Options: openai, openrouter, ollama
+    LLM_PROVIDER: str = "openai"  # Options: openai, openrouter, ollama
     OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
     OPENAI_MODEL: str = "gpt-4o"
 
@@ -48,6 +47,9 @@ class Settings(BaseSettings):
     ENABLE_SSE: bool = True
     ENABLE_TELEMETRY: bool = False
 
-    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env", case_sensitive=True, extra="ignore"
+    )
+
 
 settings = Settings()

@@ -4,6 +4,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+
 class IntegrationProvider(ABC):
     @abstractmethod
     def connect(self) -> bool:
@@ -16,6 +17,7 @@ class IntegrationProvider(ABC):
     @abstractmethod
     def sync_procurement_data(self, data: dict[str, Any]) -> bool:
         pass
+
 
 class IntegrationRegistry:
     def __init__(self):
@@ -30,6 +32,7 @@ class IntegrationRegistry:
             raise ValueError(f"Integration provider {name} not found")
         return self._providers[name]
 
+
 class IntegrationFactory:
     def __init__(self, registry: IntegrationRegistry):
         self.registry = registry
@@ -37,6 +40,7 @@ class IntegrationFactory:
     def create(self, name: str, config: dict[str, Any]) -> IntegrationProvider:
         provider_cls = self.registry.get_provider(name)
         return provider_cls(**config)
+
 
 class IntegrationManager:
     def __init__(self, factory: IntegrationFactory):

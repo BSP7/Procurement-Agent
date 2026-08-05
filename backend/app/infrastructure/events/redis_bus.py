@@ -11,6 +11,7 @@ class RedisEventBus(EventBus):
         # We don't want to import redis if it's not installed, so we import it lazily or assume it's installed.
         try:
             import redis
+
             self.redis_client = redis.Redis.from_url(redis_url, decode_responses=True)
             self.pubsub = self.redis_client.pubsub(ignore_subscribe_messages=True)
             self.thread = None
@@ -25,7 +26,9 @@ class RedisEventBus(EventBus):
         except Exception as e:
             logger.error(f"Failed to publish to redis: {e}")
 
-    def subscribe(self, event_type: str, callback: Callable[[dict[str, Any]], None]) -> None:
+    def subscribe(
+        self, event_type: str, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
         def handler(message):
             try:
                 data = json.loads(message["data"])
@@ -34,6 +37,6 @@ class RedisEventBus(EventBus):
                 logger.error(f"Error handling redis message: {e}")
 
         self.pubsub.subscribe(**{event_type: handler})
-        
+
         if not self.thread:
             self.thread = self.pubsub.run_in_thread(sleep_time=0.01)

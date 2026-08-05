@@ -78,12 +78,16 @@ class WorkflowService:
                     fallback_session = SessionLocal()
                     wf = wf_repo.get(fallback_session, wid)
                     if wf:
-                        wf_repo.update(fallback_session, wf, {"current_status": "failed"})
+                        wf_repo.update(
+                            fallback_session, wf, {"current_status": "failed"}
+                        )
                     fallback_session.close()
                 except Exception as inner_e:
-                    logger.error(f"Failed to update workflow {wid} status on error: {inner_e}")
+                    logger.error(
+                        f"Failed to update workflow {wid} status on error: {inner_e}"
+                    )
             finally:
-                if 'db_session' in locals() and db_session:
+                if "db_session" in locals() and db_session:
                     db_session.close()
 
         threading.Thread(
@@ -108,17 +112,17 @@ class WorkflowService:
         wf = wf_repo.get(self.db, workflow_id)
         if not wf or wf.current_status != "paused":
             return wf
-        
+
         current_state = wf.state_json or {}
         current_state.update(payload)
-        
-        wf_repo.update(self.db, wf, {
-            "current_status": "in_progress",
-            "state_json": current_state
-        })
+
+        wf_repo.update(
+            self.db, wf, {"current_status": "in_progress", "state_json": current_state}
+        )
 
         def run_resumed_graph(wid: str, initial_state_dict: dict):
             from app.db.database import SessionLocal
+
             try:
                 db_session = SessionLocal()
                 # Parse back into the Pydantic model if necessary, or pass dict directly
@@ -140,7 +144,15 @@ class WorkflowService:
                 wf_db = wf_repo.get(db_session, wid)
                 if wf_db and final_state:
                     # state_update might be dict or BaseModel
-                    final_state_dict = final_state.model_dump() if hasattr(final_state, 'model_dump') else (final_state.dict() if hasattr(final_state, 'dict') else final_state)
+                    final_state_dict = (
+                        final_state.model_dump()
+                        if hasattr(final_state, "model_dump")
+                        else (
+                            final_state.dict()
+                            if hasattr(final_state, "dict")
+                            else final_state
+                        )
+                    )
                     wf_repo.update(
                         db_session,
                         wf_db,
@@ -158,12 +170,16 @@ class WorkflowService:
                     fallback_session = SessionLocal()
                     wf_fb = wf_repo.get(fallback_session, wid)
                     if wf_fb:
-                        wf_repo.update(fallback_session, wf_fb, {"current_status": "failed"})
+                        wf_repo.update(
+                            fallback_session, wf_fb, {"current_status": "failed"}
+                        )
                     fallback_session.close()
                 except Exception as inner_e:
-                    logger.error(f"Failed to update workflow {wid} status on error: {inner_e}")
+                    logger.error(
+                        f"Failed to update workflow {wid} status on error: {inner_e}"
+                    )
             finally:
-                if 'db_session' in locals() and db_session:
+                if "db_session" in locals() and db_session:
                     db_session.close()
 
         threading.Thread(
@@ -172,8 +188,12 @@ class WorkflowService:
 
         return wf
 
-    def get_events(self, workflow_id: str, skip: int = 0, limit: int = 100) -> list[EventLog]:
+    def get_events(
+        self, workflow_id: str, skip: int = 0, limit: int = 100
+    ) -> list[EventLog]:
         return event_repo.get_by_workflow(self.db, workflow_id, skip, limit)
 
-    def get_executions(self, workflow_id: str, skip: int = 0, limit: int = 100) -> list[AgentExecution]:
+    def get_executions(
+        self, workflow_id: str, skip: int = 0, limit: int = 100
+    ) -> list[AgentExecution]:
         return agent_exec_repo.get_by_workflow(self.db, workflow_id, skip, limit)

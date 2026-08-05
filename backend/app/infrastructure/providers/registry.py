@@ -26,19 +26,19 @@ class ProviderRegistry:
             "redis": RedisEventBus,
             "kafka": KafkaEventBus,
         }
-        
+
         self._caches: dict[str, type[Cache]] = {
             "memory": MemoryCache,
             "redis": RedisCache,
         }
-        
+
         self._notification_providers: dict[str, type[NotificationProvider]] = {
             "email": EmailProvider,
             "slack": SlackProvider,
             "teams": TeamsProvider,
             "webhook": WebhookProvider,
         }
-        
+
         self._rag_providers: dict[str, type[RagProvider]] = {
             "mock": MockRagProvider,
             "pgvector": PGVectorRagProvider,
@@ -48,9 +48,11 @@ class ProviderRegistry:
         provider_name = settings.EVENT_BUS_PROVIDER
         bus_class = self._event_buses.get(provider_name)
         if not bus_class:
-            logger.warning(f"EventBus provider '{provider_name}' not found, falling back to InMemoryEventBus")
+            logger.warning(
+                f"EventBus provider '{provider_name}' not found, falling back to InMemoryEventBus"
+            )
             return InMemoryEventBus()
-            
+
         if provider_name == "redis":
             return RedisEventBus(settings.REDIS_URL)
         elif provider_name == "kafka":
@@ -61,9 +63,11 @@ class ProviderRegistry:
         provider_name = settings.CACHE_PROVIDER
         cache_class = self._caches.get(provider_name)
         if not cache_class:
-            logger.warning(f"Cache provider '{provider_name}' not found, falling back to MemoryCache")
+            logger.warning(
+                f"Cache provider '{provider_name}' not found, falling back to MemoryCache"
+            )
             return MemoryCache()
-            
+
         if provider_name == "redis":
             return RedisCache(settings.REDIS_URL)
         return cache_class()
@@ -72,7 +76,9 @@ class ProviderRegistry:
         provider_name = getattr(settings, "NOTIFICATION_PROVIDER", "email")
         provider_class = self._notification_providers.get(provider_name)
         if not provider_class:
-            logger.warning(f"Notification provider '{provider_name}' not found, falling back to EmailProvider")
+            logger.warning(
+                f"Notification provider '{provider_name}' not found, falling back to EmailProvider"
+            )
             return EmailProvider()
         return provider_class()
 
@@ -80,6 +86,8 @@ class ProviderRegistry:
         provider_name = getattr(settings, "RAG_PROVIDER", "mock")
         provider_class = self._rag_providers.get(provider_name)
         if not provider_class:
-            logger.warning(f"RAG provider '{provider_name}' not found, falling back to MockRagProvider")
+            logger.warning(
+                f"RAG provider '{provider_name}' not found, falling back to MockRagProvider"
+            )
             return MockRagProvider()
         return provider_class()

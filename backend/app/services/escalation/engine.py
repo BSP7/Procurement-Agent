@@ -14,10 +14,16 @@ class DelegationManager:
     def get_delegated_approver(self, approver: str) -> str:
         now = datetime.now(UTC)
         for rule in self.rules:
-            if rule.original_approver == approver and rule.start_date <= now <= rule.end_date:
-                logger.info(f"Delegating approval from {approver} to {rule.delegated_approver}")
+            if (
+                rule.original_approver == approver
+                and rule.start_date <= now <= rule.end_date
+            ):
+                logger.info(
+                    f"Delegating approval from {approver} to {rule.delegated_approver}"
+                )
                 return rule.delegated_approver
         return approver
+
 
 class SLAEngine:
     def __init__(self, event_bus):
@@ -26,18 +32,28 @@ class SLAEngine:
 
     def start_timer(self, workflow_id: str, stage_name: str, timeout_hours: int):
         deadline = datetime.now(UTC) + timedelta(hours=timeout_hours)
-        sla = SLAStatus(workflow_id=workflow_id, stage_name=stage_name, deadline=deadline)
+        sla = SLAStatus(
+            workflow_id=workflow_id, stage_name=stage_name, deadline=deadline
+        )
         self.active_slas.append(sla)
-        logger.info(f"SLA Timer started for workflow {workflow_id}. Deadline: {deadline}")
+        logger.info(
+            f"SLA Timer started for workflow {workflow_id}. Deadline: {deadline}"
+        )
 
     def check_slas(self):
         now = datetime.now(UTC)
         for sla in self.active_slas:
             if not sla.is_breached and now > sla.deadline:
                 sla.is_breached = True
-                logger.warning(f"SLA Breached for workflow {sla.workflow_id} at {sla.stage_name}")
+                logger.warning(
+                    f"SLA Breached for workflow {sla.workflow_id} at {sla.stage_name}"
+                )
                 if self.event_bus:
-                    self.event_bus.publish("sla_breached", {"workflow_id": sla.workflow_id, "stage": sla.stage_name})
+                    self.event_bus.publish(
+                        "sla_breached",
+                        {"workflow_id": sla.workflow_id, "stage": sla.stage_name},
+                    )
+
 
 class EscalationEngine:
     def __init__(self, sla_engine: SLAEngine, delegation_manager: DelegationManager):

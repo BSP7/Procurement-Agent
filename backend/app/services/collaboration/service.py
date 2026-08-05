@@ -14,18 +14,25 @@ class CollaborationService:
             self._threads[key] = DiscussionThread(
                 thread_id=str(uuid.uuid4()),
                 workflow_id=workflow_id,
-                node_name=node_name
+                node_name=node_name,
             )
         return self._threads[key]
 
-    def add_comment(self, workflow_id: str, node_name: str, author: str, content: str, mentions: list[str] | None = None):
+    def add_comment(
+        self,
+        workflow_id: str,
+        node_name: str,
+        author: str,
+        content: str,
+        mentions: list[str] | None = None,
+    ):
         thread = self.get_thread(workflow_id, node_name)
         comment = WorkflowComment(
             comment_id=str(uuid.uuid4()),
             workflow_id=workflow_id,
             author=author,
             content=content,
-            mentions=mentions or []
+            mentions=mentions or [],
         )
         thread.comments.append(comment)
         return comment

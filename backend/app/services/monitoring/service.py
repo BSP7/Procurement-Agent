@@ -1,13 +1,12 @@
-
-
 class SREMetrics:
     def __init__(self):
         self.api_latency_ms = 120.5
         self.workflow_orchestration_overhead_ms = 35.2
         self.queue_depth = 12
-        self.token_usage_rate = 4500 # tokens/min
+        self.token_usage_rate = 4500  # tokens/min
         self.sse_active_connections = 145
         self.db_latency_ms = 12.4
+
 
 class MonitoringService:
     def __init__(self):
@@ -27,6 +26,7 @@ orchestration_overhead_ms {self.metrics.workflow_orchestration_overhead_ms}
 # TYPE queue_depth gauge
 queue_depth {self.metrics.queue_depth}
 """
+
 
 class AlertManager:
     @staticmethod

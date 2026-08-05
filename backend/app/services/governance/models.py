@@ -8,11 +8,13 @@ class GovernanceRule(BaseModel):
     requires_executive_approval: bool
     allowed_cost_centers: list[str]
 
+
 class GovernanceContext(BaseModel):
     workflow_id: str
     department: str
     total_cost: float
     cost_center: str
+
 
 class GovernanceDecision(BaseModel):
     is_compliant: bool
