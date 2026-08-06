@@ -14,7 +14,7 @@ class ReportService:
     def generate_markdown_report(
         self, workflow_id: str, workflow: WorkflowExecution
     ) -> str:
-        state = workflow.state_json or {}
+        state: dict[str, Any] = workflow.state_json or {}
 
         # Gather events and executions
         events = event_repo.get_by_workflow(self.db, workflow_id, 0, 1000)
