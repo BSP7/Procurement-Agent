@@ -1,8 +1,10 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import patch
 
 from app.db.models import WorkflowExecution
 from app.services.reporting.service import ReportService
+
+
 @patch("app.services.reporting.service.event_repo.get_by_workflow")
 @patch("app.services.reporting.service.agent_exec_repo.get_by_workflow")
 def test_generate_markdown_report_empty(mock_agent_exec_repo, mock_event_repo):
@@ -14,8 +16,8 @@ def test_generate_markdown_report_empty(mock_agent_exec_repo, mock_event_repo):
         current_status="completed",
         original_request="Test Request",
         state_json={},
-        created_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     )
     
     report = service.generate_markdown_report("test-wf-123", workflow)
@@ -42,8 +44,8 @@ def test_generate_markdown_report_populated(mock_agent_exec_repo, mock_event_rep
             "negotiation_result": {"selected_vendor_id": "1", "agreed_price": 1000, "target_price": 1200, "savings_achieved": 200, "negotiation_notes": "Bulk discount"},
             "purchase_order": {"po_number": "PO-123", "amount": 10000, "details": "10 laptops"}
         },
-        created_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     )
     
     report = service.generate_markdown_report("test-wf-456", workflow)

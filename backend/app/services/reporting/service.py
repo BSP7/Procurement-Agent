@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -149,7 +149,7 @@ class ReportService:
 
         # 14. Appendix
         md.append("## Appendix")
-        md.append(f"- **Generated Timestamp**: {datetime.now(timezone.utc).isoformat()}Z")
+        md.append(f"- **Generated Timestamp**: {datetime.now(UTC).isoformat()}Z")
         md.append(f"- **Workflow ID**: {workflow_id}")
 
         return "\n".join(md)
