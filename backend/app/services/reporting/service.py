@@ -1,11 +1,10 @@
-import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.db.models import WorkflowExecution
-from app.repositories.workflow import event_repo, agent_exec_repo
+from app.repositories.workflow import agent_exec_repo, event_repo
 
 
 class ReportService:
@@ -150,7 +149,7 @@ class ReportService:
 
         # 14. Appendix
         md.append("## Appendix")
-        md.append(f"- **Generated Timestamp**: {datetime.utcnow().isoformat()}Z")
+        md.append(f"- **Generated Timestamp**: {datetime.now(timezone.utc).isoformat()}Z")
         md.append(f"- **Workflow ID**: {workflow_id}")
 
         return "\n".join(md)

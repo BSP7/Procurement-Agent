@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from app.api.auth import auth_router
 from app.db.database import get_db
 from app.schemas.api import EventResponse, WorkflowResponse, WorkflowStartRequest
-from app.services.workflow_service import WorkflowService
 from app.services.reporting.service import ReportService
+from app.services.workflow_service import WorkflowService
 
 api_router = APIRouter()
 api_router.include_router(auth_router, tags=["auth"])
