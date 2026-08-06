@@ -5,6 +5,7 @@ from app.api.auth import auth_router
 from app.db.database import get_db
 from app.schemas.api import EventResponse, WorkflowResponse, WorkflowStartRequest
 from app.services.workflow_service import WorkflowService
+from app.services.reporting.service import ReportService
 
 api_router = APIRouter()
 api_router.include_router(auth_router, tags=["auth"])
@@ -78,6 +79,21 @@ def get_executions(
     service = WorkflowService(db)
     # Just returning raw dicts for brevity, normally you'd use a response model
     return service.get_executions(id, skip=skip, limit=limit)
+
+
+@api_router.get("/workflows/{id}/report")
+def get_workflow_report(id: str, format: str = "md", db: Session = Depends(get_db)):
+    wf_service = WorkflowService(db)
+    wf = wf_service.get_workflow(id)
+    if not wf:
+        raise HTTPException(status_code=404, detail="Workflow not found")
+        
+    report_service = ReportService(db)
+    if format == "md":
+        report = report_service.generate_markdown_report(id, wf)
+        return {"report_markdown": report}
+    else:
+        raise HTTPException(status_code=400, detail="Format not supported")
 
 
 @api_router.post("/workflows/{id}/cancel", response_model=WorkflowResponse)

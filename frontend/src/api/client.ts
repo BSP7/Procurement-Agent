@@ -21,3 +21,8 @@ export const getWorkflow = async (id: string) => {
   const res = await apiClient.get(`/workflows/${id}`);
   return res.data;
 };
+
+export const getWorkflowReport = async (id: string, format: string = 'md') => {
+  const res = await apiClient.get(`/workflows/${id}/report?format=${format}`);
+  return res.data;
+};

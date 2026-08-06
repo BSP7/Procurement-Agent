@@ -83,3 +83,22 @@ def test_get_executions(client):
 def test_validation_error(client):
     response = client.post("/api/v1/workflows/start", json={"invalid_field": "test"})
     assert response.status_code == 422
+
+
+def test_get_workflow_report(client):
+    with patch("app.services.workflow_service.threading.Thread"):
+        start_res = client.post(
+            "/api/v1/workflows/start", json={"request": "Buy 2 laptops"}
+        )
+        wf_id = start_res.json()["id"]
+
+    res = client.get(f"/api/v1/workflows/{wf_id}/report")
+    assert res.status_code == 200
+    data = res.json()
+    assert "report_markdown" in data
+    assert f"Procurement Execution Report: {wf_id}" in data["report_markdown"]
+
+
+def test_get_workflow_report_not_found(client):
+    response = client.get("/api/v1/workflows/invalid-id/report")
+    assert response.status_code == 404

@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import { getWorkflow } from '../api/client';
-import { CheckCircle2, CircleDashed, Server, Settings, FileText, Briefcase, FileSignature } from 'lucide-react';
+import { getWorkflow, getWorkflowReport } from '../api/client';
+import { CheckCircle2, CircleDashed, Server, Settings, FileText, Briefcase, FileSignature, Download, Loader2 } from 'lucide-react';
 
 const AGENT_ORDER = [
   { name: 'Planner', icon: Settings },
@@ -20,19 +21,56 @@ export default function WorkflowDetail() {
     refetchInterval: 3000
   });
 
+  const [isExporting, setIsExporting] = useState(false);
+
   if (isLoading) return <div className="text-center py-20 animate-pulse text-slate-400">Loading details...</div>;
   if (!workflow) return <div className="text-center py-20 text-red-400">Workflow not found.</div>;
+
+  const handleExport = async () => {
+    if (!id) return;
+    setIsExporting(true);
+    try {
+      const data = await getWorkflowReport(id, 'md');
+      const blob = new Blob([data.report_markdown], { type: 'text/markdown' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `procurement_report_${id}.md`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error("Failed to export report", err);
+      alert("Failed to export report.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const currentIndex = AGENT_ORDER.findIndex(a => a.name === workflow.current_agent);
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg">
-        <h1 className="text-2xl font-bold mb-3">{workflow.request}</h1>
-        <div className="flex gap-4 text-sm text-slate-400">
-          <span className="bg-slate-900 px-3 py-1 rounded-full border border-slate-700">ID: <span className="font-mono text-slate-300">{workflow.id}</span></span>
-          <span className="bg-slate-900 px-3 py-1 rounded-full border border-slate-700">Status: <span className="text-blue-400 uppercase font-medium">{workflow.status}</span></span>
+      <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-lg flex justify-between items-start">
+        <div>
+          <h1 className="text-2xl font-bold mb-3">{workflow.request}</h1>
+          <div className="flex gap-4 text-sm text-slate-400">
+            <span className="bg-slate-900 px-3 py-1 rounded-full border border-slate-700">ID: <span className="font-mono text-slate-300">{workflow.id}</span></span>
+            <span className="bg-slate-900 px-3 py-1 rounded-full border border-slate-700">Status: <span className="text-blue-400 uppercase font-medium">{workflow.status}</span></span>
+          </div>
         </div>
+        
+        {workflow.status === 'completed' && (
+          <button
+            onClick={handleExport}
+            disabled={isExporting}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isExporting ? <Loader2 className="animate-spin" size={18} /> : <Download size={18} />}
+            Export Report
+          </button>
+        )}
       </div>
 
       <div className="bg-slate-800 p-8 rounded-xl border border-slate-700 shadow-lg">
