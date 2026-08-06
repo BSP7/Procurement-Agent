@@ -87,7 +87,7 @@ def get_workflow_report(id: str, format: str = "md", db: Session = Depends(get_d
     wf = wf_service.get_workflow(id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
-        
+
     report_service = ReportService(db)
     if format == "md":
         report = report_service.generate_markdown_report(id, wf)

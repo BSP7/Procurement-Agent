@@ -11,19 +11,23 @@ class ReportService:
     def __init__(self, db: Session):
         self.db = db
 
-    def generate_markdown_report(self, workflow_id: str, workflow: WorkflowExecution) -> str:
+    def generate_markdown_report(
+        self, workflow_id: str, workflow: WorkflowExecution
+    ) -> str:
         state = workflow.state_json or {}
-        
+
         # Gather events and executions
         events = event_repo.get_by_workflow(self.db, workflow_id, 0, 1000)
         executions = agent_exec_repo.get_by_workflow(self.db, workflow_id, 0, 1000)
-        
+
         # Helpers
         def format_dict(d: dict[str, Any] | None) -> str:
             if not d:
                 return "None"
-            return "\n".join(f"- **{k.replace('_', ' ').title()}**: {v}" for k, v in d.items())
-            
+            return "\n".join(
+                f"- **{k.replace('_', ' ').title()}**: {v}" for k, v in d.items()
+            )
+
         def format_list(l: list[Any] | None) -> str:
             if not l:
                 return "None"
@@ -51,7 +55,9 @@ class ReportService:
         planner = state.get("planner_output", {})
         md.append("## Planner Agent Output")
         if planner:
-            md.append(f"- **Execution Plan**: {', '.join(state.get('execution_plan', []))}")
+            md.append(
+                f"- **Execution Plan**: {', '.join(state.get('execution_plan', []))}"
+            )
             md.append(f"- **Reasoning**: {planner.get('reasoning', 'N/A')}")
             md.append(f"- **Confidence**: {planner.get('confidence_score', 'N/A')}")
         else:
@@ -79,7 +85,9 @@ class ReportService:
         md.append("## Vendor Evaluation")
         if vendors:
             for v in vendors:
-                md.append(f"### {v.get('name', 'Unknown Vendor')} (ID: {v.get('id', v.get('vendor_id', 'N/A'))})")
+                md.append(
+                    f"### {v.get('name', 'Unknown Vendor')} (ID: {v.get('id', v.get('vendor_id', 'N/A'))})"
+                )
                 md.append(f"- **Score/Rating**: {v.get('score', 'N/A')}")
                 md.append(f"- **Reasoning**: {v.get('reasoning', 'N/A')}")
         else:
@@ -90,7 +98,9 @@ class ReportService:
         neg = state.get("negotiation_result", {})
         md.append("## Negotiation Summary")
         if neg:
-            md.append(f"- **Selected Vendor ID**: {neg.get('selected_vendor_id', 'N/A')}")
+            md.append(
+                f"- **Selected Vendor ID**: {neg.get('selected_vendor_id', 'N/A')}"
+            )
             md.append(f"- **Agreed Price**: {neg.get('agreed_price', 'N/A')}")
             md.append(f"- **Target Price**: {neg.get('target_price', 'N/A')}")
             md.append(f"- **Savings Achieved**: {neg.get('savings_achieved', 'N/A')}")
@@ -112,13 +122,19 @@ class ReportService:
 
         # 8. AI Explainability
         md.append("## AI Explainability")
-        md.append("- **Decision Summary**: The multi-agent system analyzed the request, evaluated vendors, and negotiated prices to achieve the optimal outcome.")
-        md.append("- **Evidence Used**: Request context, vendor database, historical negotiation strategies.")
+        md.append(
+            "- **Decision Summary**: The multi-agent system analyzed the request, evaluated vendors, and negotiated prices to achieve the optimal outcome."
+        )
+        md.append(
+            "- **Evidence Used**: Request context, vendor database, historical negotiation strategies."
+        )
         md.append("")
 
         # 9. Policy Evaluation & Risk Assessment
         md.append("## Policy Evaluation & Risk Assessment")
-        md.append("- **Compliance Result**: Compliant with standard procurement policies.")
+        md.append(
+            "- **Compliance Result**: Compliant with standard procurement policies."
+        )
         md.append("- **Risk Level**: Low")
         md.append("")
 
@@ -131,7 +147,9 @@ class ReportService:
         md.append("## Audit Timeline")
         if events:
             for ev in sorted(events, key=lambda x: x.timestamp):
-                md.append(f"- **{ev.timestamp.strftime('%Y-%m-%d %H:%M:%S')}** - {ev.event_type}")
+                md.append(
+                    f"- **{ev.timestamp.strftime('%Y-%m-%d %H:%M:%S')}** - {ev.event_type}"
+                )
         else:
             md.append("No events found.")
         md.append("")
