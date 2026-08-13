@@ -34,8 +34,43 @@ def db_session(setup_db):
     connection.close()
 
 
+from app.db.models import Tenant, User
+from app.infrastructure.auth.jwt import create_access_token
+from app.api.auth import get_password_hash
+
 @pytest.fixture(scope="function")
-def client(db_session):
+def test_user(db_session):
+    tenant = Tenant(name="Test Tenant")
+    db_session.add(tenant)
+    db_session.commit()
+    db_session.refresh(tenant)
+
+    user = User(
+        username="test_requester",
+        email="test@tenant.com",
+        hashed_password=get_password_hash("password"),
+        role="Requester",
+        tenant_id=tenant.id
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+@pytest.fixture(scope="function")
+def auth_headers(test_user):
+    token = create_access_token({
+        "sub": test_user.username,
+        "role": test_user.role,
+        "tenant_id": test_user.tenant_id,
+        "user_id": test_user.id
+    })
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture(scope="function")
+def client(db_session, auth_headers):
     def override_get_db():
         try:
             yield db_session
@@ -43,5 +78,7 @@ def client(db_session):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
+    c = TestClient(app)
+    c.headers.update(auth_headers)
+    yield c
     app.dependency_overrides.clear()

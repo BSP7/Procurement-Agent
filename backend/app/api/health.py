@@ -9,15 +9,16 @@ health_router = APIRouter()
 start_time = time.time()
 
 
-@health_router.get("/health")
+@health_router.api_route("/health", methods=["GET", "HEAD"])
 def get_health(user=Depends(standard_access)):
     uptime = time.time() - start_time
 
     # Check Database
     db_status = "healthy"
     try:
+        from sqlalchemy import text
         db = next(InfrastructureFactory.get_database()())
-        db.execute("SELECT 1")
+        db.execute(text("SELECT 1"))
     except Exception:
         db_status = "unhealthy"
 
@@ -37,11 +38,11 @@ def get_health(user=Depends(standard_access)):
     }
 
 
-@health_router.get("/readiness")
+@health_router.api_route("/readiness", methods=["GET", "HEAD"])
 def get_readiness():
     return {"status": "ready"}
 
 
-@health_router.get("/liveness")
+@health_router.api_route("/liveness", methods=["GET", "HEAD"])
 def get_liveness():
     return {"status": "alive"}

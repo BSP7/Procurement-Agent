@@ -6,12 +6,26 @@ from sqlalchemy.dialects.postgresql import JSONB
 from app.db.database import Base
 
 
+class Tenant(Base):
+    __tablename__ = "tenants"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    status = Column(String, default="active")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
+    role = Column(String, default="Requester")
+    tenant_id = Column(Integer, ForeignKey("tenants.id"))
+    is_active = Column(Integer, default=1)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class Vendor(Base):
@@ -28,6 +42,8 @@ class Vendor(Base):
 class WorkflowExecution(Base):
     __tablename__ = "workflow_executions"
     id = Column(String, primary_key=True, index=True)  # UUID
+    tenant_id = Column(Integer, ForeignKey("tenants.id"))
+    requester_id = Column(Integer, ForeignKey("users.id"))
     original_request = Column(String)
     current_status = Column(String)
     state_json = Column(JSON().with_variant(JSONB, "postgresql"))
@@ -83,4 +99,19 @@ class BillingRecord(Base):
     workflow_id = Column(String, ForeignKey("workflow_executions.id"))
     tokens_used = Column(Integer)
     amount_usd = Column(Float)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class ProcurementPolicy(Base):
+    __tablename__ = "procurement_policies"
+    id = Column(Integer, primary_key=True, index=True)
+    doc_id = Column(String, index=True)
+    source_type = Column(String)
+    content = Column(String)
+    metadata_json = Column(JSON().with_variant(JSONB, "postgresql"))
+    # In Postgres this uses Vector(768) (for Gemini text-embedding-004 / Ollama nomic-embed-text), but for SQLite fallback we use JSON
+    try:
+        from pgvector.sqlalchemy import Vector
+        embedding = Column(JSON().with_variant(Vector(768), "postgresql"), nullable=True)
+    except ImportError:
+        embedding = Column(JSON().with_variant(JSONB, "postgresql"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)

@@ -13,8 +13,9 @@ from app.utils.logger import logger
 
 
 class WorkflowService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, current_user=None):
         self.db = db
+        self.current_user = current_user
         self.graph = create_workflow_graph()
 
     def start_workflow(self, req: WorkflowStartRequest) -> WorkflowExecution:
@@ -27,6 +28,8 @@ class WorkflowService:
                 "current_status": "pending",
                 "original_request": req.request,
                 "state_json": {},
+                "tenant_id": self.current_user.tenant_id if self.current_user else None,
+                "requester_id": self.current_user.user_id if self.current_user else None,
             },
         )
 
@@ -98,13 +101,19 @@ class WorkflowService:
         return db_workflow
 
     def get_workflows(self, skip: int = 0, limit: int = 100) -> list[WorkflowExecution]:
-        return wf_repo.get_all(self.db, skip, limit)
+        query = self.db.query(WorkflowExecution)
+        if self.current_user:
+            query = query.filter(WorkflowExecution.tenant_id == self.current_user.tenant_id)
+        return query.offset(skip).limit(limit).all()
 
     def get_workflow(self, workflow_id: str) -> WorkflowExecution | None:  # type: ignore
-        return wf_repo.get(self.db, workflow_id)
+        query = self.db.query(WorkflowExecution).filter(WorkflowExecution.id == workflow_id)
+        if self.current_user:
+            query = query.filter(WorkflowExecution.tenant_id == self.current_user.tenant_id)
+        return query.first()
 
     def cancel_workflow(self, workflow_id: str) -> WorkflowExecution | None:
-        wf = wf_repo.get(self.db, workflow_id)
+        wf = self.get_workflow(workflow_id)
         if wf and wf.current_status not in ["completed", "failed"]:
             wf_repo.update(self.db, wf, {"current_status": "cancelled"})  # type: ignore
         return wf
@@ -112,7 +121,7 @@ class WorkflowService:
     def resume_workflow(
         self, workflow_id: str, payload: dict[str, Any]
     ) -> WorkflowExecution | None:
-        wf = wf_repo.get(self.db, workflow_id)
+        wf = self.get_workflow(workflow_id)
         if not wf or wf.current_status != "paused":  # type: ignore
             return wf
         # type: ignore
@@ -194,9 +203,15 @@ class WorkflowService:
     def get_events(
         self, workflow_id: str, skip: int = 0, limit: int = 100
     ) -> list[EventLog]:
+        wf = self.get_workflow(workflow_id)
+        if not wf:
+            return []
         return event_repo.get_by_workflow(self.db, workflow_id, skip, limit)
 
     def get_executions(
         self, workflow_id: str, skip: int = 0, limit: int = 100
     ) -> list[AgentExecution]:
+        wf = self.get_workflow(workflow_id)
+        if not wf:
+            return []
         return agent_exec_repo.get_by_workflow(self.db, workflow_id, skip, limit)

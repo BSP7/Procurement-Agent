@@ -6,10 +6,11 @@ from app.infrastructure.database.factory import (
     SQLAlchemyProvider,
 )
 from app.infrastructure.database.settings import DatabaseSettings
+from app.core.config import settings
 
 __all__ = ["Base", "SessionLocal", "engine", "get_db"]
 
-db_settings = DatabaseSettings()
+db_settings = DatabaseSettings(DATABASE_URL=settings.DATABASE_URL)
 provider = cast(SQLAlchemyProvider, DatabaseFactory.get_provider(db_settings))
 SessionLocal = provider.SessionLocal
 engine = provider.engine

@@ -98,13 +98,14 @@ class ReportService:
         neg = state.get("negotiation_result", {})
         md.append("## Negotiation Summary")
         if neg:
-            md.append(
-                f"- **Selected Vendor ID**: {neg.get('selected_vendor_id', 'N/A')}"
-            )
-            md.append(f"- **Agreed Price**: {neg.get('agreed_price', 'N/A')}")
+            md.append(f"- **Selected Vendor ID**: {neg.get('selected_vendor_id', 'N/A')}")
+            md.append(f"- **Strategy**: {neg.get('strategy', 'N/A')}")
+            md.append(f"- **Opening Offer**: {neg.get('opening_offer', 'N/A')}")
             md.append(f"- **Target Price**: {neg.get('target_price', 'N/A')}")
+            md.append(f"- **Agreed Price**: {neg.get('agreed_price', 'N/A')}")
             md.append(f"- **Savings Achieved**: {neg.get('savings_achieved', 'N/A')}")
-            md.append(f"- **Notes**: {neg.get('negotiation_notes', 'N/A')}")
+            md.append(f"- **Negotiation Notes**: {neg.get('negotiation_notes', 'N/A')}")
+            md.append(f"- **Confidence**: {neg.get('confidence', 'N/A')}")
         else:
             md.append("No negotiation summary available.")
         md.append("")
@@ -114,8 +115,10 @@ class ReportService:
         md.append("## Purchase Order")
         if po:
             md.append(f"- **PO Number**: {po.get('po_number', 'N/A')}")
+            md.append(f"- **Vendor**: {po.get('vendor', 'N/A')}")
             md.append(f"- **Amount**: {po.get('amount', 'N/A')}")
-            md.append(f"- **Details**: {po.get('details', 'N/A')}")
+            md.append(f"- **Status**: {po.get('status', 'N/A')}")
+            md.append(f"- **Notes**: {po.get('llm_notes', 'N/A')}")
         else:
             md.append("No purchase order generated.")
         md.append("")

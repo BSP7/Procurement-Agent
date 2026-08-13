@@ -13,7 +13,7 @@ def test_planner_agent(monkeypatch):
 
     def mock_invoke(*args, **kwargs):
         return {
-            "content": '{"execution_plan": ["Requirement", "Vendor"], "workflow_template": "IT Procurement", "routing_flags": {}, "reasoning": "Standard IT buy", "confidence_score": 0.9}',
+            "content": '{"execution_plan": ["Requirement", "Vendor"], "workflow_template": "IT Procurement", "routing_flags": {}, "reasoning": "Standard IT buy", "confidence": 0.9}',
             "prompt_tokens": 10,
             "completion_tokens": 10,
             "total_tokens": 20,
@@ -34,7 +34,7 @@ def test_requirement_agent(monkeypatch):
 
     def mock_invoke(*args, **kwargs):
         return {
-            "content": '{"category": "IT Equipment", "specifications": {"ram": "16GB"}, "quantity": 5, "is_complete": true, "missing_fields": []}',
+            "content": '{"items": [{"name": "laptop", "quantity": 5, "specifications": {"ram": "16GB"}}], "category": "IT Equipment", "budget": 5000.0, "currency": "USD", "missing_fields": [], "confidence": 0.9, "reasoning": "Standard request"}',
             "prompt_tokens": 10,
             "completion_tokens": 10,
             "total_tokens": 20,
@@ -48,7 +48,7 @@ def test_requirement_agent(monkeypatch):
     state = ProcurementWorkflowState(request="Buy 5 laptops")
     new_state = agent.execute(state)
     assert new_state["requirement"]["category"] == "IT Equipment"
-    assert new_state["requirement"]["quantity"] == 5
+    assert new_state["requirement"]["items"][0]["quantity"] == 5
 
 
 def test_vendor_agent(monkeypatch):
@@ -56,7 +56,7 @@ def test_vendor_agent(monkeypatch):
 
     def mock_invoke(*args, **kwargs):
         return {
-            "content": '{"ranked_vendors": [{"id": 1, "name": "Dell", "score": 9.5}], "reasoning": "Good match", "confidence": 0.9}',
+            "content": '{"ranked_vendors": [{"id": 1, "name": "Dell", "url": "https://dell.com", "score": 9.5, "reasoning": "Top tier"}], "reasoning": "Good match", "confidence": 0.9}',
             "prompt_tokens": 10,
             "completion_tokens": 10,
             "total_tokens": 20,
@@ -87,7 +87,7 @@ def test_negotiation_agent(monkeypatch):
 
     def mock_invoke(*args, **kwargs):
         return {
-            "content": '{"selected_vendor_id": 1, "agreed_price": 4500, "savings_achieved": 500, "negotiation_notes": "Bulk discount applied"}',
+            "content": '{"selected_vendor_id": "1", "strategy": "Aggressive discount", "opening_offer": 4000.0, "target_price": 4500.0, "agreed_price": 4500.0, "savings_achieved": 500.0, "negotiation_notes": "Bulk discount applied", "confidence": 0.9}',
             "prompt_tokens": 10,
             "completion_tokens": 10,
             "total_tokens": 20,
@@ -105,8 +105,8 @@ def test_negotiation_agent(monkeypatch):
         ],
     )
     new_state = agent.execute(state)
-    assert new_state["negotiation_result"]["agreed_price"] == 4500
-    assert new_state["negotiation_result"]["savings_achieved"] == 500
+    assert new_state["negotiation_result"]["target_price"] == 4500.0
+    assert new_state["negotiation_result"]["savings_achieved"] == 500.0
 
 
 def test_purchase_order_agent(monkeypatch):

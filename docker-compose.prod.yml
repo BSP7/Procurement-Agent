@@ -1,0 +1,40 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.production
+    ports:
+      - "8000:8000"
+    env_file:
+      - backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:5472@db:5432/procurement_db
+      - REDIS_URL=redis://cache:6379/0
+      - PG_VECTOR=c3fad05e413f333cda5638a43f992884a1ad9ebd180f53ec351ba2b64f74e764
+    depends_on:
+      - db
+      - cache
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.production
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  db:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 5472
+      POSTGRES_DB: procurement_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  cache:
+    image: redis:alpine
+
+volumes:
+  pgdata:

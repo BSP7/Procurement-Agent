@@ -1,7 +1,10 @@
+import httpx
 from typing import Any
 
 from app.integrations.core import IntegrationProvider
+import logging
 
+logger = logging.getLogger(__name__)
 
 class ServiceNowIntegrationProvider(IntegrationProvider):
     def __init__(
@@ -25,7 +28,20 @@ class ServiceNowIntegrationProvider(IntegrationProvider):
         return {"status": "healthy", "latency_ms": 55.1, "mock_mode": self.is_mock}
 
     def sync_procurement_data(self, data: dict[str, Any]) -> bool:
-        if self.is_mock:
-            return True
-        # Map to ServiceNow Incident or Request Item
-        return True
+        url = self.instance_url
+        if self.is_mock and "localhost" not in url:
+            url = "http://localhost:8000/api/v1/sandbox/erp/servicenow/ticket"
+            
+        try:
+            with httpx.Client() as client:
+                response = client.post(
+                    url,
+                    json=data,
+                    headers={"Authorization": "Bearer mock_token"}
+                )
+                response.raise_for_status()
+                logger.info(f"ServiceNow Sandbox: Ticket created successfully.")
+                return True
+        except Exception as e:
+            logger.warning(f"ServiceNow Sync failed: {e}")
+            return False

@@ -5,7 +5,8 @@ from app.infrastructure.events.in_memory import InMemoryEventBus
 from app.infrastructure.events.kafka_bus import KafkaEventBus
 from app.infrastructure.events.redis_bus import RedisEventBus
 from app.infrastructure.providers.notification import (
-    EmailProvider,
+    MockProvider,
+    BrevoProvider,
     NotificationProvider,
     SlackProvider,
     TeamsProvider,
@@ -15,6 +16,12 @@ from app.infrastructure.providers.rag import (
     MockRagProvider,
     PGVectorRagProvider,
     RagProvider,
+)
+from app.infrastructure.providers.search import (
+    MockSearchProvider,
+    SearchProvider,
+    TavilySearchProvider,
+    FirecrawlSearchProvider,
 )
 from app.utils.logger import logger
 
@@ -33,7 +40,8 @@ class ProviderRegistry:
         }
 
         self._notification_providers: dict[str, type[NotificationProvider]] = {
-            "email": EmailProvider,
+            "mock": MockProvider,
+            "brevo": BrevoProvider,
             "slack": SlackProvider,
             "teams": TeamsProvider,
             "webhook": WebhookProvider,
@@ -42,6 +50,12 @@ class ProviderRegistry:
         self._rag_providers: dict[str, type[RagProvider]] = {
             "mock": MockRagProvider,
             "pgvector": PGVectorRagProvider,
+        }
+
+        self._search_providers: dict[str, type[SearchProvider]] = {
+            "mock": MockSearchProvider,
+            "tavily": TavilySearchProvider,
+            "firecrawl": FirecrawlSearchProvider,
         }
 
     def get_event_bus(self) -> EventBus:
@@ -73,13 +87,13 @@ class ProviderRegistry:
         return cache_class()
 
     def get_notification_provider(self) -> NotificationProvider:
-        provider_name = getattr(settings, "NOTIFICATION_PROVIDER", "email")
+        provider_name = getattr(settings, "NOTIFICATION_PROVIDER", "mock")
         provider_class = self._notification_providers.get(provider_name)
         if not provider_class:
             logger.warning(
-                f"Notification provider '{provider_name}' not found, falling back to EmailProvider"
+                f"Notification provider '{provider_name}' not found, falling back to MockProvider"
             )
-            return EmailProvider()
+            return MockProvider()
         return provider_class()
 
     def get_rag_provider(self) -> RagProvider:
@@ -90,4 +104,14 @@ class ProviderRegistry:
                 f"RAG provider '{provider_name}' not found, falling back to MockRagProvider"
             )
             return MockRagProvider()
+        return provider_class()
+
+    def get_search_provider(self) -> SearchProvider:
+        provider_name = getattr(settings, "SEARCH_PROVIDER", "mock")
+        provider_class = self._search_providers.get(provider_name)
+        if not provider_class:
+            logger.warning(
+                f"Search provider '{provider_name}' not found, falling back to MockSearchProvider"
+            )
+            return MockSearchProvider()
         return provider_class()

@@ -10,6 +10,8 @@ class InfrastructureFactory:
     _event_bus_instance = None
     _cache_instance = None
     _rag_provider_instance = None
+    _search_provider_instance = None
+    _notification_provider_instance = None
 
     @classmethod
     def get_database(cls):
@@ -36,6 +38,20 @@ class InfrastructureFactory:
         if cls._rag_provider_instance is None:
             cls._rag_provider_instance = cls._registry.get_rag_provider()
         return cls._rag_provider_instance
+
+    @classmethod
+    def get_search_provider(cls):
+        """Returns a singleton instance of the configured search provider."""
+        if cls._search_provider_instance is None:
+            cls._search_provider_instance = cls._registry.get_search_provider()
+        return cls._search_provider_instance
+
+    @classmethod
+    def get_notification_provider(cls):
+        """Returns a singleton instance of the configured notification provider."""
+        if cls._notification_provider_instance is None:
+            cls._notification_provider_instance = cls._registry.get_notification_provider()
+        return cls._notification_provider_instance
 
     @classmethod
     def get_settings(cls):

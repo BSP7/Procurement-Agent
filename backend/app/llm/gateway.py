@@ -2,7 +2,9 @@ import time
 from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
+from langchain_ollama import ChatOllama
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.core.config import settings
@@ -37,17 +39,44 @@ class LLMGateway:
 
         # In a real enterprise system, we would instantiate the model based on provider (Anthropic, Azure, OpenAI)
         # For this prototype we will force the model string into ChatOpenAI.
-        if settings.LLM_PROVIDER.lower() == "ollama":
-            # Override router with the locally configured Ollama model
-            selected_model = settings.OPENAI_MODEL or selected_model
-            llm = ChatOpenAI(
+        provider = settings.LLM_PROVIDER.lower()
+        if provider == "ollama":
+            selected_model = settings.OPENAI_MODEL if selected_model == self.default_model else selected_model
+            llm = ChatOllama(
                 model=selected_model,
                 temperature=0,
                 base_url=settings.OLLAMA_BASE_URL,
-                api_key="ollama",  # type: ignore
+            )
+        elif provider == "groq":
+            groq_map = {
+                "gpt-4o-mini": "llama-3.1-8b-instant",
+                "gpt-4o": "llama-3.3-70b-versatile",
+                "o1-mini": "llama-3.3-70b-versatile"
+            }
+            selected_model = groq_map.get(selected_model, selected_model)
+            if "llama" not in selected_model and "mixtral" not in selected_model and "gemma" not in selected_model:
+                selected_model = "llama-3.3-70b-versatile"
+            llm = ChatGroq(
+                model_name=selected_model,
+                temperature=0,
+                groq_api_key=settings.GROQ_API_KEY,  # type: ignore
+                max_tokens=2000,
+            )
+        elif provider == "gemini":
+            gemini_map = {
+                "gpt-4o-mini": "gemini-1.5-flash",
+                "gpt-4o": "gemini-1.5-pro",
+                "o1-mini": "gemini-1.5-pro"
+            }
+            selected_model = gemini_map.get(selected_model, "gemini-1.5-pro")
+            llm = ChatGoogleGenerativeAI(
+                model=selected_model,
+                temperature=0,
+                google_api_key=settings.GEMINI_API_KEY,  # type: ignore
+                max_tokens=2000,
             )
         else:
-            llm = ChatOpenAI(model=selected_model, temperature=0)
+            raise ValueError(f"Unsupported LLM_PROVIDER: {provider}")
 
         messages = [
             SystemMessage(content=system_prompt),

@@ -1,5 +1,6 @@
 import logging
 import time
+import httpx
 from typing import Any
 
 from app.integrations.core import IntegrationProvider
@@ -37,17 +38,27 @@ class SAPIntegrationProvider(IntegrationProvider):
         }
 
     def sync_procurement_data(self, data: dict[str, Any]) -> bool:
+        url = self.endpoint
+        if self.is_sandbox and "localhost" not in url:
+            # Fallback to local sandbox if not provided properly
+            url = "http://localhost:8000/api/v1/sandbox/erp/sap/sync"
+
         for attempt in range(self._retry_count):
             try:
-                if self.is_sandbox:
+                with httpx.Client() as client:
+                    response = client.post(
+                        url,
+                        json=data,
+                        headers={"Authorization": f"Bearer {self.access_token}"}
+                    )
+                    response.raise_for_status()
                     logger.info(
-                        f"SAP Sandbox: Successfully synced PO {data.get('workflow_id')} to ERP."
+                        f"SAP Sandbox: Successfully synced PO {data.get('workflow_id', 'Unknown')} to ERP."
                     )
                     return True
-                # Live API POST
-            except Exception:
+            except Exception as e:
                 logger.warning(
-                    f"SAP Sync failed, retrying {attempt+1}/{self._retry_count}..."
+                    f"SAP Sync failed, retrying {attempt+1}/{self._retry_count}... Error: {e}"
                 )
                 time.sleep(2**attempt)  # Exponential backoff
         return False

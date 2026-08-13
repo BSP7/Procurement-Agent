@@ -2,18 +2,21 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth import auth_router
+from app.api.erp_sandbox import erp_sandbox_router
 from app.db.database import get_db
+from app.infrastructure.auth.rbac import standard_access
 from app.schemas.api import EventResponse, WorkflowResponse, WorkflowStartRequest
 from app.services.reporting.service import ReportService
 from app.services.workflow_service import WorkflowService
 
 api_router = APIRouter()
 api_router.include_router(auth_router, tags=["auth"])
+api_router.include_router(erp_sandbox_router, prefix="/sandbox/erp", tags=["sandbox-erp"])
 
 
 @api_router.post("/workflows/start", response_model=WorkflowResponse)
-def start_workflow(req: WorkflowStartRequest, db: Session = Depends(get_db)):
-    service = WorkflowService(db)
+def start_workflow(req: WorkflowStartRequest, db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    service = WorkflowService(db, current_user)
     wf = service.start_workflow(req)
     return WorkflowResponse(
         id=wf.id,  # type: ignore
@@ -25,8 +28,8 @@ def start_workflow(req: WorkflowStartRequest, db: Session = Depends(get_db)):
 
 
 @api_router.get("/workflows", response_model=list[WorkflowResponse])
-def get_workflows(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    service = WorkflowService(db)
+def get_workflows(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    service = WorkflowService(db, current_user)
     wfs = service.get_workflows(skip=skip, limit=limit)
     return [
         WorkflowResponse(
@@ -42,8 +45,8 @@ def get_workflows(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)
 
 
 @api_router.get("/workflows/{id}", response_model=WorkflowResponse)
-def get_workflow(id: str, db: Session = Depends(get_db)):
-    service = WorkflowService(db)
+def get_workflow(id: str, db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    service = WorkflowService(db, current_user)
     wf = service.get_workflow(id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
@@ -58,8 +61,8 @@ def get_workflow(id: str, db: Session = Depends(get_db)):
 
 
 @api_router.get("/workflows/{id}/events", response_model=list[EventResponse])
-def get_events(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    service = WorkflowService(db)
+def get_events(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    service = WorkflowService(db, current_user)
     events = service.get_events(id, skip=skip, limit=limit)
     return [
         EventResponse(
@@ -74,16 +77,16 @@ def get_events(id: str, skip: int = 0, limit: int = 100, db: Session = Depends(g
 
 @api_router.get("/workflows/{id}/executions")
 def get_executions(
-    id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)
+    id: str, skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user = Depends(standard_access)
 ):
-    service = WorkflowService(db)
+    service = WorkflowService(db, current_user)
     # Just returning raw dicts for brevity, normally you'd use a response model
     return service.get_executions(id, skip=skip, limit=limit)
 
 
 @api_router.get("/workflows/{id}/report")
-def get_workflow_report(id: str, format: str = "md", db: Session = Depends(get_db)):
-    wf_service = WorkflowService(db)
+def get_workflow_report(id: str, format: str = "md", db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    wf_service = WorkflowService(db, current_user)
     wf = wf_service.get_workflow(id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")
@@ -97,8 +100,8 @@ def get_workflow_report(id: str, format: str = "md", db: Session = Depends(get_d
 
 
 @api_router.post("/workflows/{id}/cancel", response_model=WorkflowResponse)
-def cancel_workflow(id: str, db: Session = Depends(get_db)):
-    service = WorkflowService(db)
+def cancel_workflow(id: str, db: Session = Depends(get_db), current_user = Depends(standard_access)):
+    service = WorkflowService(db, current_user)
     wf = service.cancel_workflow(id)
     if not wf:
         raise HTTPException(status_code=404, detail="Workflow not found")

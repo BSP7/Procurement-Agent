@@ -22,16 +22,25 @@ class Settings(BaseSettings):
     # Infrastructure Providers
     EVENT_BUS_PROVIDER: str = "in_memory"  # Options: in_memory, redis, kafka
     CACHE_PROVIDER: str = "memory"  # Options: memory, redis
-    RAG_PROVIDER: str = "mock"  # Options: mock, pgvector
+    RAG_PROVIDER: str = "pgvector"  # Options: mock, pgvector
+    SEARCH_PROVIDER: str = "tavily" # Options: mock, tavily
+    NOTIFICATION_PROVIDER: str = "brevo" # Options: mock, brevo
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # AI Providers
-    LLM_PROVIDER: str = "openai"  # Options: openai, openrouter, ollama
-    OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
+    LLM_PROVIDER: str = "gemini"  # Options: ollama, groq, gemini
+    EMBEDDING_PROVIDER: str = "gemini" # Options: gemini, ollama
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_EMBEDDING_MODEL: str = "nomic-embed-text"
     OPENAI_MODEL: str = "gpt-4o"
+    TAVILY_API_KEY: str | None = None
+    FIRECRAWL_API_KEY: str | None = None
+    BREVO_API_KEY: str | None = None
+    GEMINI_API_KEY: str | None = None
+    GROQ_API_KEY: str | None = None
 
     # Security
-    SECRET_KEY: str = "supersecretkey_change_in_production"
+    JWT_SECRET_KEY: str = "supersecretkey_change_in_production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
